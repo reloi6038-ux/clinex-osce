@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Verify a ClinEx OSCE certificate — confirm its authenticity via the unique certificate ID." />
+  <meta name="theme-color" content="#0A1F44" />
+  <title>Verify Certificate — ClinEx OSCE</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/verify.css" />
+</head>
+<body class="verify-body">
+
+  <header class="verify-header">
+    <a href="/" class="brand brand-compact" aria-label="ClinEx OSCE home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="30" height="30">
+          <defs>
+            <linearGradient id="vlg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0FA3A3"/>
+              <stop offset="100%" stop-color="#0A1F44"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#vlg)"/>
+          <path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#FFFFFF"/>
+          <path d="M8 34c4-2 8-2 12 0s8 2 12 0 6-2 8 0" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">ClinEx <strong>OSCE</strong></span>
+    </a>
+    <a href="/" class="verify-back-link">← Back to Home</a>
+  </header>
+
+  <main class="verify-main">
+    <div class="verify-container">
+
+      <div id="verifyLoading" class="verify-state verify-loading">
+        <div class="verify-spinner" aria-hidden="true"></div>
+        <p>Verifying certificate…</p>
+      </div>
+
+      <div id="verifyNotFound" class="verify-state verify-error" hidden>
+        <div class="verify-icon verify-icon-error" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+        </div>
+        <h1>Certificate Not Found</h1>
+        <p class="verify-error-text">
+          The certificate ID you are trying to verify does not match any certificate
+          in our records. Please double-check the link or QR code.
+        </p>
+      </div>
+
+      <div id="verifyValid" class="verify-state verify-valid" hidden>
+        <div class="verify-icon verify-icon-valid" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <span class="verify-badge">Verified</span>
+        <h1 class="verify-recipient" id="verifyRecipient">—</h1>
+        <p class="verify-specialty">has successfully completed an OSCE examination in <strong id="verifySpecialty">—</strong></p>
+
+        <dl class="verify-meta">
+          <div>
+            <dt>Overall score</dt>
+            <dd id="verifyScore">—</dd>
+          </div>
+          <div>
+            <dt>Grade</dt>
+            <dd id="verifyGrade">—</dd>
+          </div>
+          <div>
+            <dt>Stations completed</dt>
+            <dd id="verifyStations">—</dd>
+          </div>
+          <div>
+            <dt>Issued on</dt>
+            <dd id="verifyIssuedAt">—</dd>
+          </div>
+        </dl>
+
+        <div class="verify-id-block">
+          <span class="verify-id-label">Certificate ID</span>
+          <code class="verify-id-value" id="verifyCertId">—</code>
+        </div>
+
+        <p class="verify-count" id="verifyCount">
+          This certificate has been verified <strong>0</strong> times.
+        </p>
+
+        <div class="verify-actions">
+          <a id="verifyDownloadLink" class="btn btn-primary" download>Download PDF</a>
+          <a href="/" class="btn btn-outline-dark">Back to ClinEx OSCE</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="verify-footer">
+    <p>ClinEx OSCE — open source OSCE practice platform · MIT Licence</p>
+  </footer>
+
+  <script src="/js/verify.js" defer></script>
+  <script src="/js/pwa.js" defer></script>
+</body>
+</html>
+

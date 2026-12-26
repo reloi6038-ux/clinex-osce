@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ClinEx OSCE examination interface — practice stations under timed conditions." />
+  <meta name="theme-color" content="#0A1F44" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Examination — ClinEx OSCE</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/exam.css" />
+</head>
+<body class="exam-body">
+
+  <!-- ============ Exam Header ============ -->
+  <header class="exam-header">
+    <a href="/" class="brand brand-compact" aria-label="ClinEx OSCE home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="30" height="30">
+          <defs>
+            <linearGradient id="exlg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0FA3A3"/>
+              <stop offset="100%" stop-color="#0A1F44"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#exlg)"/>
+          <path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#FFFFFF"/>
+          <path d="M8 34c4-2 8-2 12 0s8 2 12 0 6-2 8 0" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">ClinEx <strong>OSCE</strong></span>
+    </a>
+
+    <div class="exam-meta" id="examMeta" hidden>
+      <span class="exam-meta-specialty" id="examMetaSpecialty">—</span>
+      <span class="exam-meta-sep" aria-hidden="true">·</span>
+      <span class="exam-meta-station" id="examMetaStation">Station 1 of 1</span>
+    </div>
+
+    <button class="exam-exit-btn" id="exitBtn" type="button" hidden>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      <span>Exit</span>
+    </button>
+  </header>
+
+  <!-- ============ Timer Bar ============ -->
+  <div class="timer-bar" id="timerBar" hidden>
+    <div class="timer-bar-inner">
+      <div class="timer-display-wrap">
+        <span class="timer-label">Time remaining</span>
+        <span class="timer-display" id="timerDisplay" aria-live="off">08:00</span>
+      </div>
+      <div class="timer-progress-track" aria-hidden="true">
+        <div class="timer-progress-fill" id="timerProgress"></div>
+      </div>
+      <button class="timer-pause-btn" id="pauseBtn" type="button" aria-label="Pause timer">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="4" width="4" height="16" rx="1" id="pauseIconRect1"/>
+          <rect x="14" y="4" width="4" height="16" rx="1" id="pauseIconRect2"/>
+        </svg>
+        <span id="pauseLabel">Pause</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ Exam Body ============ -->
+  <main class="exam-main">
+
+    <!-- -------- Setup Screen -------- -->
+    <section id="setupScreen" class="exam-screen">
+      <div class="exam-container exam-container-narrow">
+        <header class="setup-header">
+          <span class="section-eyebrow">New Examination</span>
+          <h1 class="setup-title">Configure Your OSCE</h1>
+          <p class="setup-subtitle">
+            Choose a specialty, station count, and time per station. Your exam
+            runs locally in this browser — no account needed.
+          </p>
+        </header>
+
+        <form id="setupForm" class="setup-form" novalidate>
+
+          <div class="form-row">
+            <label class="form-label" for="specialtySelect">Specialty</label>
+            <select id="specialtySelect" name="specialty" class="form-select" required>
+              <option value="">Select a specialty…</option>
+              <option value="General Medicine">General Medicine</option>
+              <option value="General Surgery">General Surgery</option>
+              <option value="Cardiology">Cardiology</option>
+              <option value="Neurology">Neurology</option>
+              <option value="Respiratory Medicine">Respiratory Medicine</option>
+              <option value="Gastroenterology">Gastroenterology</option>
+              <option value="Endocrinology">Endocrinology</option>
+              <option value="Psychiatry">Psychiatry</option>
+              <option value="Paediatrics">Paediatrics</option>
+              <option value="Obstetrics &amp; Gynaecology">Obstetrics &amp; Gynaecology</option>
+              <option value="Orthopaedics">Orthopaedics</option>
+              <option value="Emergency Medicine">Emergency Medicine</option>
+              <option value="Anaesthesiology">Anaesthesiology</option>
+              <option value="Ophthalmology">Ophthalmology</option>
+              <option value="ENT">ENT</option>
+              <option value="Dermatology">Dermatology</option>
+              <option value="Rheumatology">Rheumatology</option>
+              <option value="Nephrology">Nephrology</option>
+              <option value="Urology">Urology</option>
+              <option value="Oncology">Oncology</option>
+              <option value="Nursing Clinical Skills">Nursing Clinical Skills</option>
+              <option value="Communication &amp; Ethics">Communication &amp; Ethics</option>
+            </select>
+            <p class="specialty-description" id="specialtyDescription" hidden></p>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-row">
+              <label class="form-label" for="stationCountInput">Number of stations</label>
+              <div class="form-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" data-target="stationCountInput" aria-label="Decrease stations">−</button>
+                <input type="number" id="stationCountInput" class="form-input form-input-center" value="3" min="1" max="10" required />
+                <button type="button" class="stepper-btn" data-step="1" data-target="stationCountInput" aria-label="Increase stations">+</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="form-label" for="durationSelect">Time per station</label>
+              <select id="durationSelect" name="duration" class="form-select" required>
+                <option value="5">5 minutes</option>
+                <option value="8">8 minutes</option>
+                <option value="10" selected>10 minutes</option>
+                <option value="12">12 minutes</option>
+                <option value="15">15 minutes</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label class="form-label" for="difficultySelect">Difficulty</label>
+              <select id="difficultySelect" name="difficulty" class="form-select">
+                <option value="Easy">Easy</option>
+                <option value="Moderate" selected>Moderate</option>
+                <option value="Difficult">Difficult</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setup-summary" id="setupSummary">
+            <div>
+              <span class="summary-label">Total duration</span>
+              <span class="summary-value" id="summaryTotal">30 minutes</span>
+            </div>
+            <div>
+              <span class="summary-label">Format</span>
+              <span class="summary-value">Timed written stations</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg setup-submit" id="startBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span>Begin Examination</span>
+          </button>
+        </form>
+
+        <div class="setup-note">
+          <strong>How it works</strong>
+          Stations are generated live by Google Gemini, tailored to your specialty, difficulty, and count. Everything you type stays in this browser — no account required, no data leaves your device unless you request a certificate.
+        </div>
+      </div>
+    </section>
+
+    <!-- -------- Running Screen -------- -->
+    <section id="runningScreen" class="exam-screen hidden" aria-live="polite">
+      <div class="exam-container exam-layout">
+
+        <!-- Station Panel -->
+        <article class="station-panel">
+          <header class="station-header">
+            <div class="station-header-main">
+              <span class="station-number" id="stationNumber">Station 1 of 3</span>
+              <h2 class="station-title" id="stationTitle">Loading…</h2>
+            </div>
+            <span class="station-difficulty" id="stationDifficulty">Moderate</span>
+          </header>
+
+          <div class="station-body">
+            <section class="station-section">
+              <h3 class="station-section-title">Clinical Scenario</h3>
+              <p class="station-scenario" id="stationScenario">…</p>
+            </section>
+
+            <div class="station-split">
+              <section class="station-section">
+                <h3 class="station-section-title">Patient</h3>
+                <dl class="info-list" id="patientInfo"></dl>
+              </section>
+              <section class="station-section">
+                <h3 class="station-section-title">Vital Signs</h3>
+                <dl class="info-list info-list-vitals" id="vitalsInfo"></dl>
+              </section>
+            </div>
+
+            <section class="station-section">
+              <h3 class="station-section-title">Your Task</h3>
+              <ol class="task-list" id="taskList"></ol>
+            </section>
+          </div>
+        </article>
+
+        <!-- Answer Panel -->
+        <aside class="answer-panel">
+          <div class="answer-header">
+            <h3 class="answer-title">Your Notes</h3>
+            <span class="autosave-indicator" id="autosaveIndicator" aria-live="polite">
+              <span class="autosave-dot" aria-hidden="true"></span>
+              <span class="autosave-text">All changes saved</span>
+            </span>
+          </div>
+
+          <textarea
+            id="answerText"
+            class="answer-textarea"
+            placeholder="Type your findings, differential diagnoses, and management plan here…"
+            spellcheck="true"
+          ></textarea>
+
+          <div class="answer-actions">
+            <button class="btn btn-outline-dark" id="prevStationBtn" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              <span>Previous</span>
+            </button>
+            <button class="btn btn-primary" id="nextStationBtn" type="button">
+              <span id="nextLabel">Next Station</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- -------- Results Screen -------- -->
+    <section id="resultsScreen" class="exam-screen hidden">
+      <div class="exam-container exam-container-narrow">
+        <header class="results-header">
+          <div class="results-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </div>
+          <h1 class="results-title">Examination Complete</h1>
+          <p class="results-subtitle" id="resultsSubtitle">—</p>
+        </header>
+
+        <p class="results-grading-status" id="gradingStatus" role="status" aria-live="polite">
+          Grading your stations…
+        </p>
+
+        <div class="results-stats">
+          <div class="result-stat">
+            <span class="result-stat-value" id="statTotalTime">0:00</span>
+            <span class="result-stat-label">Active time</span>
+          </div>
+          <div class="result-stat">
+            <span class="result-stat-value" id="statStations">0</span>
+            <span class="result-stat-label">Stations completed</span>
+          </div>
+          <div class="result-stat">
+            <span class="result-stat-value" id="statSpecialty">—</span>
+            <span class="result-stat-label">Specialty</span>
+          </div>
+          <div class="result-stat result-stat-highlight">
+            <span class="result-stat-value" id="statOverallScore">—</span>
+            <span class="result-stat-label" id="statOverallGrade">Overall score</span>
+          </div>
+        </div>
+
+        <div class="results-review">
+          <h2 class="results-review-title">Station Review</h2>
+          <p class="results-review-note">
+            Each station is graded by AI against the task list. Expand a station
+            to see task-by-task results, strengths, missed points, and
+            recommendations.
+          </p>
+          <ol class="review-list" id="reviewList"></ol>
+        </div>
+
+        <div class="certificate-section" id="certificateSection" hidden>
+          <header class="certificate-header">
+            <span class="certificate-eyebrow">Certificate</span>
+            <h2 class="certificate-title">Download Your Certificate</h2>
+            <p class="certificate-subtitle">
+              Enter the name you would like printed on your certificate. A unique ID and QR verification code are generated automatically.
+            </p>
+          </header>
+
+          <form class="certificate-form" id="certificateForm" novalidate>
+            <label for="certificateNameInput" class="sr-only">Your full name</label>
+            <input
+              type="text"
+              id="certificateNameInput"
+              class="certificate-name-input"
+              placeholder="Your full name (e.g. Dr. Jane Smith)"
+              maxlength="80"
+              autocomplete="name"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="certificateBtn">
+              <span id="certificateBtnLabel">Generate Certificate</span>
+            </button>
+          </form>
+
+          <div class="certificate-error" id="certificateError" hidden role="alert"></div>
+
+          <div class="certificate-result" id="certificateResult" hidden>
+            <div class="certificate-result-header">
+              <div class="certificate-result-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+              </div>
+              <div>
+                <p class="certificate-result-title">Certificate ready</p>
+                <p class="certificate-result-id">ID: <code id="certificateIdDisplay">—</code></p>
+              </div>
+            </div>
+            <div class="certificate-actions">
+              <a id="certificateDownloadLink" class="btn btn-primary" download="clinex-osce-certificate.pdf">Download PDF</a>
+              <a id="certificateVerifyLink" class="btn btn-outline-dark" target="_blank" rel="noopener">Verify Online</a>
+            </div>
+          </div>
+        </div>
+        <div class="results-actions">
+          <a href="/" class="btn btn-outline-dark btn-lg">Back to Home</a>
+          <a href="/dashboard" class="btn btn-outline-dark btn-lg">View Dashboard</a>
+          <button class="btn btn-primary btn-lg" id="retakeBtn" type="button">Start a New Exam</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ Exit Modal ============ -->
+  <div class="modal" id="exitModal" hidden role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-backdrop" data-modal-close="exitModal"></div>
+    <div class="modal-panel">
+      <h2 class="modal-title" id="exitModalTitle">Exit this exam?</h2>
+      <p class="modal-text">
+        Your progress will be saved to this browser. You can return to the exam
+        later and continue where you left off — the timer will pause while you
+        are away.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-outline-dark" type="button" data-modal-close="exitModal">Stay in Exam</button>
+        <button class="btn btn-danger" type="button" id="confirmExitBtn">Exit &amp; Save</button>
+      </div>
+      <button class="modal-link" type="button" id="abandonBtn">
+        Abandon exam and discard progress
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ Time Up Modal ============ -->
+  <div class="modal" id="timeUpModal" hidden role="dialog" aria-modal="true" aria-labelledby="timeUpTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel modal-panel-warning">
+      <div class="modal-warning-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h2 class="modal-title" id="timeUpTitle">Time's up!</h2>
+      <p class="modal-text" id="timeUpText">Moving to the next station…</p>
+    </div>
+  </div>
+
+  <!-- ============ Finish Confirmation Modal ============ -->
+  <div class="modal" id="finishModal" hidden role="dialog" aria-modal="true" aria-labelledby="finishModalTitle">
+    <div class="modal-backdrop" data-modal-close="finishModal"></div>
+    <div class="modal-panel">
+      <h2 class="modal-title" id="finishModalTitle">Finish the examination?</h2>
+      <p class="modal-text" id="finishModalText">
+        You still have time remaining on this station. You will not be able to
+        return to it once you finish.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-outline-dark" type="button" data-modal-close="finishModal">Keep Working</button>
+        <button class="btn btn-primary" type="button" id="confirmFinishBtn">Finish Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Resume Modal ============ -->
+  <div class="modal" id="resumeModal" hidden role="dialog" aria-modal="true" aria-labelledby="resumeModalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel">
+      <h2 class="modal-title" id="resumeModalTitle">You have an exam in progress</h2>
+      <p class="modal-text" id="resumeModalText">
+        Your previous exam was paused on <strong>Station 2 of 5</strong>. Would
+        you like to continue where you left off?
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-outline-dark" type="button" id="resumeDiscardBtn">Discard &amp; Start New</button>
+        <button class="btn btn-primary" type="button" id="resumeContinueBtn">Resume Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/exam.js" defer></script>
+  <script src="/js/pwa.js" defer></script>
+</body>
+</html>
+
+
+
+
+
+

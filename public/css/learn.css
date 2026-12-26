@@ -1,0 +1,212 @@
+/* ============================================================
+   ClinEx OSCE — Phase 11 Learning Centre Styles
+   Builds on the tokens defined in styles.css
+   ============================================================ */
+
+.nav-menu a.is-active {
+  color: var(--gold-400);
+  background: rgba(212, 175, 55, 0.1);
+}
+
+/* ---------- Hero ---------- */
+.learn-hero {
+  background:
+    radial-gradient(900px 400px at 15% -20%, rgba(15, 163, 163, 0.28), transparent 60%),
+    radial-gradient(700px 400px at 85% 10%, rgba(212, 175, 55, 0.18), transparent 55%),
+    linear-gradient(160deg, var(--navy-950), var(--navy-800));
+  color: var(--white);
+  padding: 68px 0 72px;
+}
+.learn-hero .section-eyebrow {
+  color: var(--gold-400);
+  display: inline-block;
+  margin-bottom: 12px;
+}
+.learn-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  color: var(--white);
+  margin-bottom: 12px;
+}
+.learn-subtitle {
+  color: var(--gray-100);
+  font-size: 1.02rem;
+  max-width: 620px;
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ---------- Filter bar ---------- */
+.learn-controls {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-100);
+  padding: 18px 0;
+  position: sticky;
+  top: 72px;
+  z-index: 60;
+}
+.learn-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filter-chip {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--gray-200);
+  background: var(--white);
+  color: var(--navy-800);
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease),
+              border-color var(--t-fast) var(--ease),
+              color var(--t-fast) var(--ease);
+}
+.filter-chip:hover {
+  border-color: var(--teal-500);
+  color: var(--teal-600);
+}
+.filter-chip.is-active {
+  background: var(--navy-800);
+  border-color: var(--navy-800);
+  color: var(--white);
+}
+
+/* ---------- Grid ---------- */
+.learn-section { padding: 56px 0 72px; }
+.learn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 22px;
+  align-items: start;
+}
+.learn-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease);
+}
+.learn-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.learn-card.is-hidden { display: none; }
+
+.learn-card-header {
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--gray-100);
+}
+.learn-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  margin-bottom: 12px;
+}
+.tag-history    { background: rgba(15, 163, 163, 0.12); color: var(--teal-600); }
+.tag-exam       { background: rgba(10, 31, 68, 0.10);  color: var(--navy-800); }
+.tag-comm       { background: rgba(212, 175, 55, 0.18); color: #8a6d1f; }
+.tag-safety     { background: rgba(192, 57, 43, 0.12); color: var(--danger); }
+.tag-technique  { background: rgba(107, 124, 147, 0.15); color: var(--gray-700); }
+
+.learn-card-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.learn-card-body {
+  padding: 20px 24px 24px;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.learn-card-body p { margin: 0 0 12px; }
+.learn-card-body p:last-child { margin-bottom: 0; }
+
+.learn-list {
+  list-style: decimal;
+  padding-left: 20px;
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.learn-list li { padding-left: 4px; }
+.learn-list li::marker { color: var(--teal-500); font-weight: 700; }
+.learn-list strong { color: var(--navy-800); }
+
+.learn-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+}
+.learn-dl dt {
+  font-weight: 700;
+  color: var(--navy-800);
+  white-space: nowrap;
+}
+.learn-dl dd { margin: 0; }
+
+.learn-tip {
+  background: rgba(15, 163, 163, 0.06);
+  border-left: 3px solid var(--teal-500);
+  padding: 10px 14px;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  margin: 0;
+}
+.learn-tip strong { color: var(--teal-600); }
+
+/* ---------- CTA ---------- */
+.learn-cta {
+  background:
+    radial-gradient(800px 400px at 20% 100%, rgba(15, 163, 163, 0.35), transparent 60%),
+    radial-gradient(700px 400px at 90% 0%, rgba(212, 175, 55, 0.20), transparent 60%),
+    linear-gradient(160deg, var(--navy-950), var(--navy-800));
+  color: var(--white);
+  padding: 80px 0;
+  text-align: center;
+}
+.learn-cta-inner { max-width: 620px; margin: 0 auto; }
+.learn-cta h2 {
+  color: var(--white);
+  font-family: var(--font-display);
+  margin-bottom: 12px;
+}
+.learn-cta p {
+  color: var(--gray-100);
+  font-size: 1.02rem;
+  margin-bottom: 26px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px) {
+  .learn-hero { padding: 52px 0 56px; }
+  .learn-controls { top: 60px; }
+  .learn-section { padding: 40px 0 56px; }
+  .learn-grid { grid-template-columns: 1fr; }
+  .learn-card-header { padding: 18px 20px 14px; }
+  .learn-card-body { padding: 16px 20px 20px; }
+  .learn-dl { grid-template-columns: 1fr; gap: 2px 0; }
+  .learn-dl dt { margin-top: 8px; }
+  .learn-cta { padding: 56px 0; }
+}
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .learn-card, .filter-chip {
+    transition: none !important;
+  }
+}

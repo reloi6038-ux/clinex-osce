@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ClinEx OSCE clinical skills learning centre — OSCE tips, examination technique, communication guides, and safety checklists." />
+  <meta name="theme-color" content="#0A1F44" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Learning Centre — ClinEx OSCE</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/learn.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a href="/" class="brand" aria-label="ClinEx OSCE home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36">
+            <defs>
+              <linearGradient id="learnlg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0FA3A3"/>
+                <stop offset="100%" stop-color="#0A1F44"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#learnlg)"/>
+            <path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#FFFFFF"/>
+            <path d="M8 34c4-2 8-2 12 0s8 2 12 0 6-2 8 0" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">ClinEx <strong>OSCE</strong></span>
+      </a>
+
+      <button class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="/#features">Features</a></li>
+        <li><a href="/learn" class="is-active">Learn</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+
+      <a href="/exam" class="btn btn-primary btn-sm nav-cta">Start Practising</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="learn-hero">
+      <div class="container">
+        <span class="section-eyebrow">Clinical Skills</span>
+        <h1 class="learn-title">Learning Centre</h1>
+        <p class="learn-subtitle">
+          Practical OSCE guidance you can apply immediately — history-taking
+          frameworks, examination routines, communication models, and safety
+          checklists.
+        </p>
+      </div>
+    </section>
+
+    <section class="learn-controls">
+      <div class="container">
+        <div class="learn-filter-bar" role="tablist" aria-label="Filter learning topics">
+          <button class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="filter-chip" data-filter="history" role="tab" aria-selected="false">History</button>
+          <button class="filter-chip" data-filter="examination" role="tab" aria-selected="false">Examination</button>
+          <button class="filter-chip" data-filter="communication" role="tab" aria-selected="false">Communication</button>
+          <button class="filter-chip" data-filter="safety" role="tab" aria-selected="false">Safety</button>
+          <button class="filter-chip" data-filter="exam-technique" role="tab" aria-selected="false">Exam Technique</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="learn-section">
+      <div class="container">
+        <div class="learn-grid" id="learnGrid">
+
+          <article class="learn-card" data-category="history">
+            <header class="learn-card-header">
+              <span class="learn-tag tag-history">History</span>
+              <h2>The Golden Rules of History Taking</h2>
+            </header>
+            <div class="learn-card-body">
+              <p>Every OSCE history station rewards the same core structure. Master the order and you can adapt it to any specialty.</p>
+              <ol class="learn-list">
+                <li><strong>Introduce yourself</strong> — name, role, and purpose. Confirm the patient's identity and consent.</li>
+                <li><strong>Open question</strong> — "Tell me what brought you in today." Let them speak uninterrupted for at least 30 seconds.</li>
+                <li><strong>Presenting complaint</strong> — onset, duration, character, severity, radiation, aggravating and relieving factors.</li>
+                <li><strong>System review</strong> — the relevant positives and negatives for the system in question.</li>
+                <li><strong>Past medical, surgical, drug, allergy, family, social history</strong> — in that order.</li>
+                <li><strong>Ice</strong> — Ideas, Concerns, Expectations. Ask before you close.</li>
+                <li><strong>Summarise</strong> — "Let me make sure I have this right…" and check understanding.</li>
+              </ol>
+              <p class="learn-tip"><strong>Tip:</strong> Examiners mark structure. Even if you miss a detail, a clear structure demonstrates safe practice.</p>
+            </div>
+          </article>
+
+          <article class="learn-card" data-category="examination">
+            <header class="learn-card-header">
+              <span class="learn-tag tag-exam">Examination</span>
+              <h2>Systems Examination — A Safe Routine</h2>
+            </header>
+            <div class="learn-card-body">
+              <p>Use the same sequence for every system so you never forget a step under pressure.</p>
+              <ol class="learn-list">
+                <li><strong>Wash hands</strong> and introduce yourself. Explain what you will do.</li>
+                <li><strong>Position the patient</strong> appropriately and expose only the area being examined.</li>
+                <li><strong>Inspect</strong> — general appearance, then the specific region.</li>
+                <li><strong>Palpate</strong> — start away from any painful area.</li>
+                <li><strong>Percuss</strong> — compare sides.</li>
+                <li><strong>Auscultate</strong> — use the diaphragm then the bell where relevant.</li>
+                <li><strong>Thank the patient</strong> and help them re-dress.</li>
+              </ol>
+              <p class="learn-tip"><strong>Tip:</strong> Narrate your findings as you go. Examiners cannot mark what they cannot hear.</p>
+            </div>
+          </article>
+
+          <article class="learn-card" data-category="communication">
+            <header class="learn-card-header">
+              <span class="learn-tag tag-comm">Communication</span>
+              <h2>Breaking Bad News — The SPIKES Model</h2>
+            </header>
+            <div class="learn-card-body">
+              <p>SPIKES is the most widely taught framework for delivering difficult news in OSCEs.</p>
+              <dl class="learn-dl">
+                <dt>S — Setting</dt>
+                <dd>Prepare the environment, ensure privacy, sit at eye level, have tissues available.</dd>
+                <dt>P — Perception</dt>
+                <dd>Ask what the patient already knows before you proceed.</dd>
+                <dt>I — Invitation</dt>
+                <dd>Ask how much detail they want and whether they want someone with them.</dd>
+                <dt>K — Knowledge</dt>
+                <dd>Give the information in plain language, in small chunks, with a warning shot.</dd>
+                <dt>E — Emotions</dt>
+                <dd>Acknowledge and validate feelings before moving to facts.</dd>
+                <dt>S — Strategy and Summary</dt>
+                <dd>Agree a plan, summarise, and offer a follow-up.</dd>
+              </dl>
+              <p class="learn-tip"><strong>Tip:</strong> Silence is a skill. Pause after delivering news and let the patient respond.</p>
+            </div>
+          </article>
+
+          <article class="learn-card" data-category="safety">
+            <header class="learn-card-header">
+              <span class="learn-tag tag-safety">Safety</span>
+              <h2>Red Flags You Must Never Miss</h2>
+            </header>
+            <div class="learn-card-body">
+              <p>Some findings mandate urgent escalation regardless of the rest of the station. Learn these cold.</p>
+              <ul class="learn-list">
+                <li><strong>Chest pain</strong> with diaphoresis, radiation, or haemodynamic instability → ACS until proven otherwise.</li>
+                <li><strong>Sudden-onset severe headache</strong> ("worst of my life") → subarachnoid haemorrhage.</li>
+                <li><strong>Fever with neck stiffness and photophobia</strong> → meningitis.</li>
+                <li><strong>Painless weight loss with night sweats</strong> → malignancy or TB.</li>
+                <li><strong>Acute confusion in an elderly patient</strong> → delirium; screen for infection, drugs, and dehydration.</li>
+                <li><strong>Anaphylaxis features</strong> → airway, breathing, circulation, adrenaline.</li>
+              </ul>
+              <p class="learn-tip"><strong>Tip:</strong> In any safety station, explicitly state "I would escalate this patient to a senior" — examiners award marks for recognising your limits.</p>
+            </div>
+          </article>
+
+          <article class="learn-card" data-category="exam-technique">
+            <header class="learn-card-header">
+              <span class="learn-tag tag-technique">Exam Technique</span>
+              <h2>Structuring Your Written Answer</h2>
+            </header>
+            <div class="learn-card-body">
+              <p>When the station asks you to "outline your management", a structured answer scores higher than a list.</p>
+              <ol class="learn-list">
+                <li><strong>Immediate</strong> — what you do in the first minutes (ABCDE, safety).</li>
+                <li><strong>Investigations</strong> — bedside, bloods, imaging, special tests.</li>
+                <li><strong>Definitive management</strong> — medical, surgical, or supportive.</li>
+                <li><strong>Monitoring and review</strong> — what you will check and when.</li>
+                <li><strong>Communication</strong> — who you will inform (senior, patient, family).</li>
+              </ol>
+              <p class="learn-tip"><strong>Tip:</strong> Write in headings, not paragraphs. A clear heading earns the same mark as a paragraph and is faster to produce.</p>
+            </div>
+          </article>
+
+          <article class="learn-card" data-category="exam-technique">
+            <header class="learn-card-header">
+              <span class="learn-tag tag-technique">Exam Technique</span>
+              <h2>Time Management in a Timed Station</h2>
+            </header>
+            <div class="learn-card-body">
+              <p>The clock is part of the examination. Plan your minutes before you start.</p>
+              <ul class="learn-list">
+                <li><strong>Read the task first.</strong> It tells you what the examiner is marking.</li>
+                <li><strong>Spend the first 10–15% planning.</strong> A one-minute outline saves several minutes of rambling.</li>
+                <li><strong>Leave the last 10% for a summary.</strong> Close the station with a clear plan.</li>
+                <li><strong>If you run out of time</strong>, write "I would escalate to a senior" — partial credit is better than a blank page.</li>
+              </ul>
+              <p class="learn-tip"><strong>Tip:</strong> Practise with the built-in timer on the exam screen until the pacing feels automatic.</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="learn-cta">
+      <div class="container learn-cta-inner">
+        <h2>Ready to put it into practice?</h2>
+        <p>Generate a station and apply these frameworks under timed conditions.</p>
+        <a href="/exam" class="btn btn-primary btn-lg">Start a Practice Exam</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <p class="footer-brand">ClinEx <strong>OSCE</strong></p>
+        <p class="footer-tagline">Practice. Perform. Perfect Your Clinical Skills.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="/#features">Features</a></li>
+          <li><a href="/learn">Learning Centre</a></li>
+          <li><a href="/dashboard">Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Open Source</h4>
+        <ul>
+          <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/" target="_blank" rel="noopener">MIT Licence</a></li>
+        </ul>
+      </div>
+      <div class="footer-col footer-col-wide">
+        <h4>Medical Disclaimer</h4>
+        <p class="disclaimer">
+          ClinEx OSCE is an educational platform. It does not replace
+          professional clinical judgement, supervised training, or approved
+          medical guidelines.
+        </p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; <span id="year"></span> ClinEx OSCE Contributors — MIT Licence.</p>
+    </div>
+  </footer>
+
+  <script src="/js/learn.js" defer></script>
+  <script src="/js/pwa.js" defer></script>
+</body>
+</html>
+
+

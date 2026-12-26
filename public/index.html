@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ClinEx OSCE — open-source, AI-powered OSCE practice for medical students, doctors and nurses. No sign-up, no login." />
+  <meta name="theme-color" content="#0A1F44" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>ClinEx OSCE — Practice. Perform. Perfect Your Clinical Skills.</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+
+  <!-- Phase 14.6 inline — remove homepage grid (backup override) -->
+  <style>
+    .hero > [class*="grid"],
+    .hero::before,
+    .hero::after,
+    .hero [class="hero-grid"] {
+      display: none !important;
+      background: none !important;
+      background-image: none !important;
+    }
+    section.hero {
+      background-image:
+        radial-gradient(1200px 600px at 10% -20%, rgba(15, 163, 163, 0.35), transparent 55%),
+        radial-gradient(1000px 600px at 95% 5%, rgba(212, 175, 55, 0.20), transparent 55%),
+        linear-gradient(165deg, #030c1d 0%, #0a1f44 50%, #102a5c 100%) !important;
+      background-size: auto !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a href="/" class="brand" aria-label="ClinEx OSCE home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36">
+            <defs>
+              <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0FA3A3"/>
+                <stop offset="100%" stop-color="#0A1F44"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#lg1)"/>
+            <path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#FFFFFF"/>
+            <path d="M8 34c4-2 8-2 12 0s8 2 12 0 6-2 8 0" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">ClinEx <strong>OSCE</strong></span>
+      </a>
+
+      <button class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="#features">Features</a></li>
+        <li><a href="/learn">Learn</a></li>
+        <li><a href="#specialties">Specialties</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+
+      <a href="/exam" class="btn btn-primary btn-sm nav-cta">Start Practising</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-orbs" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+      </div>
+
+      <div class="container hero-inner">
+        <span class="eyebrow reveal">Open Source • AI-Powered • No Registration Required</span>
+        <h1 class="hero-title reveal">
+          Practice. Perform.<br />
+          <span class="gradient-text">Perfect Your Clinical Skills.</span>
+        </h1>
+        <p class="hero-subtitle reveal">
+          ClinEx OSCE is a premium, AI-powered Objective Structured Clinical
+          Examination platform for medical students, graduates, doctors,
+          nurses, and healthcare professionals. Open the site and start —
+          no account, no password, no subscription.
+        </p>
+
+        <div class="hero-actions reveal">
+          <a href="/exam" class="btn btn-primary btn-lg">Start Practising — Free</a>
+          <a href="#how" class="btn btn-outline btn-lg">How It Works</a>
+        </div>
+
+        <ul class="trust-row reveal">
+          <li>✓ No sign-up</li>
+          <li>✓ No payments</li>
+          <li>✓ Works offline</li>
+        </ul>
+
+        <div class="status-pill reveal" id="api-status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Checking backend status…</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-strip" aria-label="Platform highlights">
+      <div class="container stats-grid">
+        <div class="stat reveal">
+          <div class="stat-num" data-count="22">0</div>
+          <div class="stat-label">Medical Specialties</div>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num" data-count="100" data-suffix="%">0</div>
+          <div class="stat-label">Free, Forever</div>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num" data-count="0">0</div>
+          <div class="stat-label">Sign-ups Required</div>
+        </div>
+        <div class="stat reveal">
+          <div class="stat-num">MIT</div>
+          <div class="stat-label">Open Source Licence</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-eyebrow">Features</span>
+          <h2 class="section-title">Built for Serious Clinical Practice</h2>
+          <p class="section-subtitle">
+            Everything you need to rehearse OSCE stations end-to-end — from
+            scenario generation to certifiable performance review.
+          </p>
+        </header>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </div>
+            <h3>AI-Generated Stations</h3>
+            <p>Google Gemini creates original clinical scenarios, patient demographics, vital signs, checklists, and model answers for every specialty.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Simulated Patients</h3>
+            <p>Interactive virtual patients that respond consistently to your history-taking, so you rehearse the conversation as well as the checklist.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-navy" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3>Structured Assessment</h3>
+            <p>Rubric-based marking, percentage scores, performance classification, and targeted learning recommendations after every attempt.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </div>
+            <h3>Professional Certificates</h3>
+            <p>Elegant PDF certificates with a unique ID, QR verification code, golden seal, and authorised signature. Download and share.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <h3>Timed Under Pressure</h3>
+            <p>Every station runs against a live countdown — rehearsing the real exam rhythm, not a leisurely study session.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-navy" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            </div>
+            <h3>Works Offline</h3>
+            <p>Installable Progressive Web App with cached scenarios and local progress tracking via IndexedDB — practise anywhere.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="specialties" class="section section-alt">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-eyebrow">Coverage</span>
+          <h2 class="section-title">22 Medical Specialties</h2>
+          <p class="section-subtitle">
+            From General Medicine to Nursing Clinical Skills — pick a specialty,
+            set the difficulty, and generate a fresh station.
+          </p>
+        </header>
+
+        <ul class="specialty-grid reveal">
+          <li>General Medicine</li>
+          <li>General Surgery</li>
+          <li>Cardiology</li>
+          <li>Neurology</li>
+          <li>Respiratory Medicine</li>
+          <li>Gastroenterology</li>
+          <li>Endocrinology</li>
+          <li>Psychiatry</li>
+          <li>Paediatrics</li>
+          <li>Obstetrics &amp; Gynaecology</li>
+          <li>Orthopaedics</li>
+          <li>Emergency Medicine</li>
+          <li>Anaesthesiology</li>
+          <li>Ophthalmology</li>
+          <li>ENT</li>
+          <li>Dermatology</li>
+          <li>Rheumatology</li>
+          <li>Nephrology</li>
+          <li>Urology</li>
+          <li>Oncology</li>
+          <li>Nursing Clinical Skills</li>
+          <li>Communication &amp; Ethics</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="how" class="section">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-eyebrow">Process</span>
+          <h2 class="section-title">How It Works</h2>
+          <p class="section-subtitle">
+            Four steps from "I have five minutes" to "I just finished a station."
+          </p>
+        </header>
+
+        <ol class="steps-grid">
+          <li class="step reveal">
+            <span class="step-num">1</span>
+            <div>
+              <h3>Choose a Specialty</h3>
+              <p>Pick from 22 specialties and set difficulty, format, station count, and duration.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">2</span>
+            <div>
+              <h3>Generate Your Exam</h3>
+              <p>Gemini creates original OSCE stations with scenarios, vitals, checklists and model answers.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">3</span>
+            <div>
+              <h3>Perform Under Time Pressure</h3>
+              <p>Use the countdown timer, take notes, interview the simulated patient, submit your answers.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">4</span>
+            <div>
+              <h3>Receive AI Feedback</h3>
+              <p>Rubric-based scores, correct and missed points, and recommended learning topics.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-alt">
+      <div class="container container-narrow">
+        <header class="section-header reveal">
+          <span class="section-eyebrow">Questions</span>
+          <h2 class="section-title">Frequently Asked</h2>
+        </header>
+
+        <div class="faq-list">
+          <details class="faq-item reveal">
+            <summary>Is ClinEx OSCE really free?</summary>
+            <p>Yes — and always will be. The project is MIT-licensed and open source. There is no paid tier, no subscription, and no gated content.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Do I need to create an account?</summary>
+            <p>No. There is no sign-up, no login, no password. Your browser gets an anonymous session ID the first time you open the site, and that is all the platform ever needs.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>How does the AI generate stations?</summary>
+            <p>Google Gemini is called server-side with a structured prompt for your chosen specialty, difficulty, and station format. The response is validated and rendered as a full OSCE station — scenario, patient, vitals, checklist, model answer.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Can I use it offline?</summary>
+            <p>Yes. ClinEx OSCE is a Progressive Web App. Once installed, previously generated stations are cached and remain usable without a connection. Fresh generation still needs the internet.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Are the certificates verifiable?</summary>
+            <p>Each certificate carries a unique ID and a QR code that resolves to a public verification endpoint. Anyone can confirm a certificate is genuine without seeing the recipient's full record.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Is my data private?</summary>
+            <p>Your attempts are stored under an anonymous session ID — no name, no email, no IP-linked identity. You can clear your local history at any time. We do not sell or share data.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Who is ClinEx OSCE for?</summary>
+            <p>Medical students preparing for finals, IMGs sitting PLAB / USMLE Step 2 CS / equivalent, residents, nurses, and allied health professionals who want deliberate OSCE practice.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="cta-banner">
+      <div class="container cta-inner reveal">
+        <h2>Stop reading. Start practising.</h2>
+        <p>No account. No payment. A complete OSCE station in under sixty seconds.</p>
+        <div class="hero-actions">
+          <a href="/exam" class="btn btn-primary btn-lg">Start Practising — Free</a>
+          <a href="https://github.com/" target="_blank" rel="noopener" class="btn btn-outline btn-lg">Star on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <p class="footer-brand">ClinEx <strong>OSCE</strong></p>
+        <p class="footer-tagline">Practice. Perform. Perfect Your Clinical Skills.</p>
+        <ul class="footer-badges" aria-label="Licence and status badges">
+          <li>MIT Licence</li>
+          <li>No Login</li>
+          <li>PWA Ready</li>
+          <li>Gemini Free Tier</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+        <li><a href="/learn">Learn</a></li>
+          <li><a href="#specialties">Specialties</a></li>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Open Source</h4>
+        <ul>
+          <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub Repository</a></li>
+          <li><a href="https://github.com/" target="_blank" rel="noopener">MIT Licence</a></li>
+          <li><a href="https://github.com/" target="_blank" rel="noopener">Contributing</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-wide">
+        <h4>Medical Disclaimer</h4>
+        <p class="disclaimer">
+          ClinEx OSCE is an educational platform. It does not replace
+          professional clinical judgement, supervised training, or approved
+          medical guidelines. Always follow your institution's protocols.
+        </p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; <span id="year"></span> ClinEx OSCE Contributors — MIT Licence.</p>
+      <p>Built with care for clinicians everywhere.</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+  <script src="/js/pwa.js" defer></script>
+</body>
+</html>
+
+
+
+
+
+

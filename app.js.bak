@@ -1,0 +1,80 @@
+'use strict';
+
+const path = require('path');
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const morgan = require('morgan');
+const compression = require('compression');
+
+const config = require('./config');
+const apiRoutes = require('./routes');
+const { apiLimiter } = require('./middleware/rateLimiter');
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
+
+const app = express();
+
+/* ------------------------------------------------------------------ */
+/* Proxy / core middleware                                             */
+/* ------------------------------------------------------------------ */
+
+// Render terminates TLS and forwards via a single proxy. Rate limiting
+// and req.ip need the forwarded client address.
+app.set('trust proxy', 1);
+
+app.disable('x-powered-by');
+
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+  })
+);
+
+app.use(cors());
+app.use(compression());
+app.use(express.json({ limit: config.bodyLimit }));
+app.use(express.urlencoded({ extended: true, limit: config.bodyLimit }));
+app.use(morgan(config.env === 'production' ? 'combined' : 'dev'));
+
+/* ------------------------------------------------------------------ */
+/* Static frontend                                                     */
+/* ------------------------------------------------------------------ */
+
+const publicDir = path.join(__dirname, 'public');
+
+app.use(
+  express.static(publicDir, {
+    extensions: ['html'],
+    maxAge: config.env === 'production' ? '1h' : 0,
+  })
+);
+
+/* ------------------------------------------------------------------ */
+/* API routes                                                          */
+/* ------------------------------------------------------------------ */
+
+app.use('/api', apiLimiter, apiRoutes);
+
+/* ------------------------------------------------------------------ */
+/* Homepage                                                            */
+/* ------------------------------------------------------------------ */
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
+
+/* ------------------------------------------------------------------ */
+/* 404 for unknown API routes                                          */
+/* ------------------------------------------------------------------ */
+
+app.use('/api', notFound);
+
+/* ------------------------------------------------------------------ */
+/* Global error handler — must be last                                 */
+/* ------------------------------------------------------------------ */
+
+app.use(errorHandler);
+
+module.exports = app;

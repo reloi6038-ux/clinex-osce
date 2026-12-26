@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0A1F44" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Admin — ClinEx OSCE</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-body">
+
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <a href="/" class="brand brand-compact" aria-label="ClinEx OSCE home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="30" height="30">
+            <defs>
+              <linearGradient id="adlg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0FA3A3"/>
+                <stop offset="100%" stop-color="#0A1F44"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#adlg)"/>
+            <path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#FFFFFF"/>
+            <path d="M8 34c4-2 8-2 12 0s8 2 12 0 6-2 8 0" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">ClinEx <strong>OSCE</strong></span>
+      </a>
+      <span class="admin-badge">Admin</span>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="admin-hero">
+      <div class="admin-container">
+        <h1 class="admin-title">Administrative Dashboard</h1>
+        <p class="admin-subtitle">
+          Protected by HTTP Basic Auth. Credentials are cached by your browser
+          until you close it. Read-only — no writes, no state changes.
+        </p>
+        <div class="admin-actions">
+          <button class="btn btn-primary" id="refreshBtn" type="button">Refresh Data</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-section">
+      <div class="admin-container">
+        <h2 class="admin-section-title">System Status</h2>
+        <div class="status-grid" id="statusGrid">
+          <div class="status-card" data-key="database">
+            <span class="status-label">Database</span>
+            <span class="status-value">—</span>
+            <span class="status-detail">—</span>
+          </div>
+          <div class="status-card" data-key="gemini">
+            <span class="status-label">Gemini</span>
+            <span class="status-value">—</span>
+            <span class="status-detail">—</span>
+          </div>
+          <div class="status-card" data-key="uptime">
+            <span class="status-label">Uptime</span>
+            <span class="status-value">—</span>
+            <span class="status-detail">—</span>
+          </div>
+          <div class="status-card" data-key="memory">
+            <span class="status-label">Memory</span>
+            <span class="status-value">—</span>
+            <span class="status-detail">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-section admin-section-alt">
+      <div class="admin-container">
+        <div class="admin-section-header">
+          <h2 class="admin-section-title">Database Collections</h2>
+          <span class="admin-section-meta" id="dbMeta">—</span>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="collectionsTable">
+            <thead>
+              <tr><th>Collection</th><th class="num">Documents</th></tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="2" class="admin-table-empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-section">
+      <div class="admin-container">
+        <div class="admin-section-header">
+          <h2 class="admin-section-title">Recent Requests</h2>
+          <span class="admin-section-meta">Last <span id="requestsCount">50</span> · API and admin paths only</span>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="requestsTable">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Method</th>
+                <th>Path</th>
+                <th class="num">Status</th>
+                <th class="num">Duration</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" class="admin-table-empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-section admin-section-alt">
+      <div class="admin-container">
+        <h2 class="admin-section-title">Configuration</h2>
+        <dl class="admin-config-list" id="configList">
+          <dt>Loading…</dt><dd>—</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="admin-footnote">
+      <div class="admin-container">
+        <p>
+          <strong>Sign out:</strong> close all browser windows. Basic Auth
+          credentials are cached by your browser session only.
+        </p>
+        <p>
+          <strong>Security note:</strong> In production this route is protected
+          by HTTPS. Locally, credentials travel in base64 over HTTP — acceptable
+          for localhost only.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/admin.js" defer></script>
+  <script src="/js/pwa.js" defer></script>
+</body>
+</html>
+
+
