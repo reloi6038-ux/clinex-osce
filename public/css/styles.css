@@ -1156,3 +1156,292 @@ section.hero {
     transform: none;
   }
 }
+
+/* ============================================================
+   Phase 14.9 — "Try a Live Demo" button + demo modal
+   ============================================================ */
+
+/* ---------- Demo button (gold-tinted outline, distinct from How It Works) ---------- */
+.live-demo-btn {
+  border-color: rgba(212, 175, 55, 0.55);
+  color: var(--gold-400);
+  gap: 8px;
+  font-family: inherit;
+}
+.live-demo-btn:hover {
+  border-color: var(--gold-400);
+  background: rgba(212, 175, 55, 0.10);
+  color: var(--gold-300);
+}
+.live-demo-btn svg { flex-shrink: 0; }
+
+/* ---------- Modal shell (self-contained — won't clash with exam/dashboard modals) ---------- */
+.demo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: demoFadeIn 200ms var(--ease, ease);
+}
+.demo-overlay[hidden] { display: none; }
+@keyframes demoFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.demo-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 21, 47, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.demo-panel {
+  position: relative;
+  background: var(--white);
+  border-radius: var(--r-lg, 22px);
+  max-width: 720px;
+  width: 100%;
+  max-height: 90vh;
+  box-shadow:
+    0 40px 100px rgba(6, 21, 47, 0.4),
+    0 12px 32px rgba(6, 21, 47, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: demoPanelIn 250ms var(--ease, ease);
+}
+@keyframes demoPanelIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- Modal header ---------- */
+.demo-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px 16px;
+  border-bottom: 1px solid var(--gray-100, #e8eef5);
+}
+.demo-header-text { min-width: 0; }
+.demo-eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-500, #d4af37);
+  margin-bottom: 6px;
+}
+.demo-title {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.32rem;
+  margin: 0;
+  color: var(--navy-800, #0a1f44);
+  line-height: 1.2;
+}
+
+.demo-close {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--off-white, #f5f8fc);
+  border: 1px solid var(--gray-200, #d5dfeb);
+  color: var(--navy-800, #0a1f44);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.demo-close:hover {
+  background: var(--navy-800, #0a1f44);
+  border-color: var(--navy-800, #0a1f44);
+  color: #fff;
+}
+.demo-close:focus-visible {
+  outline: 3px solid var(--gold-400, #e6c766);
+  outline-offset: 2px;
+}
+
+/* ---------- Modal body (scrolls when tall) ---------- */
+.demo-body {
+  padding: 22px 26px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+/* ---------- Loading state ---------- */
+.demo-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 20px;
+  text-align: center;
+}
+.demo-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--gray-100, #e8eef5);
+  border-top-color: var(--teal-500, #0fa3a3);
+  border-radius: 50%;
+  animation: demoSpin 800ms linear infinite;
+}
+@keyframes demoSpin { to { transform: rotate(360deg); } }
+.demo-loading p {
+  margin: 0;
+  color: var(--text-secondary, #3a4a60);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* ---------- Error state ---------- */
+.demo-error {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--text-secondary, #3a4a60);
+}
+.demo-error p {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+/* ---------- Station display ---------- */
+.demo-station {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.demo-station-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.demo-station-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(15, 163, 163, 0.12);
+  color: var(--teal-600, #0d8f8f);
+  border: 1px solid rgba(15, 163, 163, 0.28);
+}
+.demo-station-tag-diff {
+  background: rgba(212, 175, 55, 0.14);
+  color: #8a6d1f;
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.demo-station-scenario {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--text-primary, #0a1f44);
+  margin: 0;
+}
+
+.demo-station-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gray-100, #e8eef5);
+}
+.demo-station-grid h4,
+.demo-station-tasks h4 {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal-600, #0d8f8f);
+  margin: 0 0 10px;
+}
+
+.demo-station-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 0.88rem;
+}
+.demo-station-dl dt {
+  color: var(--text-muted, #6b7c93);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.demo-station-dl dd {
+  margin: 0;
+  color: var(--navy-800, #0a1f44);
+  font-weight: 500;
+}
+
+.demo-station-tasks {
+  padding-top: 16px;
+  border-top: 1px solid var(--gray-100, #e8eef5);
+}
+.demo-station-tasks ol {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.92rem;
+  color: var(--text-primary, #0a1f44);
+  line-height: 1.5;
+}
+.demo-station-tasks li::marker {
+  color: var(--teal-500, #0fa3a3);
+  font-weight: 700;
+}
+
+/* ---------- Footer ---------- */
+.demo-footer {
+  padding: 16px 26px 20px;
+  border-top: 1px solid var(--gray-100, #e8eef5);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  background: var(--off-white, #f5f8fc);
+}
+
+/* Scoped outline button style (btn-outline-dark isn't in styles.css globally) */
+.demo-footer .btn-outline-dark {
+  background: transparent;
+  color: var(--navy-800, #0a1f44);
+  border: 1px solid var(--gray-200, #d5dfeb);
+}
+.demo-footer .btn-outline-dark:hover {
+  border-color: var(--navy-800, #0a1f44);
+  background: #f8fafc;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  .demo-overlay { padding: 12px; }
+  .demo-header { padding: 18px 20px 14px; }
+  .demo-title { font-size: 1.15rem; }
+  .demo-body { padding: 18px 20px; }
+  .demo-footer {
+    padding: 14px 20px 16px;
+    flex-direction: column-reverse;
+  }
+  .demo-footer .btn { width: 100%; }
+  .demo-station-grid { grid-template-columns: 1fr; gap: 16px; }
+  .demo-panel { max-height: 92vh; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .demo-overlay,
+  .demo-panel,
+  .demo-loading-spinner {
+    animation: none !important;
+  }
+}

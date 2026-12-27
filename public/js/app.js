@@ -185,5 +185,170 @@
   }
 
   initHeroPreview();
+
+  /* ============================================================
+     Phase 14.9 — "Try a Live Demo" button + modal
+     Generates a real OSCE station via Gemini and shows it in a modal.
+     ============================================================ */
+
+  function initLiveDemo() {
+    const btn = document.getElementById('liveDemoBtn');
+    const modal = document.getElementById('demoModal');
+    if (!btn || !modal) return;
+
+    const titleEl = modal.querySelector('.demo-title');
+    const bodyEl = modal.querySelector('.demo-body');
+    const startFullBtn = document.getElementById('demoStartFullBtn');
+
+    const DEMO_SPECIALTIES = [
+      'General Medicine',
+      'Cardiology',
+      'Emergency Medicine',
+      'Paediatrics',
+      'Psychiatry'
+    ];
+
+    let inFlight = false;
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s == null ? '' : String(s);
+      return div.innerHTML;
+    }
+
+    function pickSpecialty() {
+      return DEMO_SPECIALTIES[Math.floor(Math.random() * DEMO_SPECIALTIES.length)];
+    }
+
+    function openModal() {
+      modal.hidden = false;
+      const closeBtn = modal.querySelector('.demo-close');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      btn.focus();
+    }
+
+    function renderLoading(specialty) {
+      if (titleEl) titleEl.textContent = `Generating a ${specialty} station…`;
+      if (bodyEl) {
+        bodyEl.innerHTML =
+          '<div class="demo-loading">' +
+            '<div class="demo-loading-spinner" aria-hidden="true"></div>' +
+            '<p>Asking Gemini for a real OSCE station…</p>' +
+          '</div>';
+      }
+    }
+
+    function renderStation(station, specialty) {
+      if (titleEl) titleEl.textContent = station.title || 'Station preview';
+
+      const patientRows = Object.entries(station.patient || {})
+        .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`)
+        .join('');
+      const vitalsRows = Object.entries(station.vitals || {})
+        .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`)
+        .join('');
+      const tasksList = (station.tasks || [])
+        .map((t) => `<li>${escapeHtml(t)}</li>`)
+        .join('');
+
+      if (bodyEl) {
+        bodyEl.innerHTML =
+          '<div class="demo-station">' +
+            '<div class="demo-station-meta">' +
+              `<span class="demo-station-tag">${escapeHtml(specialty)}</span>` +
+              `<span class="demo-station-tag demo-station-tag-diff">${escapeHtml(station.difficulty || 'Moderate')}</span>` +
+            '</div>' +
+            `<p class="demo-station-scenario">${escapeHtml(station.scenario || '')}</p>` +
+            '<div class="demo-station-grid">' +
+              `<div><h4>Patient</h4><dl class="demo-station-dl">${patientRows}</dl></div>` +
+              `<div><h4>Vital signs</h4><dl class="demo-station-dl">${vitalsRows}</dl></div>` +
+            '</div>' +
+            '<div class="demo-station-tasks">' +
+              `<h4>Tasks</h4><ol>${tasksList}</ol>` +
+            '</div>' +
+          '</div>';
+      }
+
+      // Update "Start a full exam" CTA with the specialty preselected
+      if (startFullBtn) {
+        startFullBtn.href = '/exam?specialty=' + encodeURIComponent(specialty);
+      }
+    }
+
+    function renderError(msg) {
+      if (titleEl) titleEl.textContent = 'Demo unavailable';
+      if (bodyEl) {
+        bodyEl.innerHTML =
+          '<div class="demo-error">' +
+            `<p>Could not generate a station: ${escapeHtml(msg)}</p>` +
+            '<button type="button" class="btn btn-primary" id="demoRetryBtn">Try again</button>' +
+          '</div>';
+        const retryBtn = document.getElementById('demoRetryBtn');
+        if (retryBtn) retryBtn.addEventListener('click', loadDemo);
+      }
+    }
+
+    async function loadDemo() {
+      if (inFlight) return;
+      inFlight = true;
+
+      const specialty = pickSpecialty();
+      renderLoading(specialty);
+
+      try {
+        const res = await fetch('/api/exams/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ specialty, count: 1, difficulty: 'Moderate' })
+        });
+
+        if (!res.ok) {
+          let detail = '';
+          try {
+            const e = await res.json();
+            detail = e && e.message ? e.message : '';
+          } catch (_) {}
+          throw new Error(detail || 'HTTP ' + res.status);
+        }
+
+        const body = await res.json();
+        if (!body || !body.success || !Array.isArray(body.data) || !body.data[0]) {
+          throw new Error('No station returned');
+        }
+
+        renderStation(body.data[0], specialty);
+      } catch (err) {
+        renderError(err.message);
+      } finally {
+        inFlight = false;
+      }
+    }
+
+    btn.addEventListener('click', () => {
+      openModal();
+      loadDemo();
+    });
+
+    // Close via any element carrying data-demo-close (backdrop, X, footer Close)
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-demo-close]')) {
+        closeModal();
+      }
+    });
+
+    // Escape closes
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.hidden) {
+        closeModal();
+      }
+    });
+  }
+
+  initLiveDemo();
 })();
+
 

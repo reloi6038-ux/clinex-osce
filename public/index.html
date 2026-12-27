@@ -91,7 +91,11 @@
 
         <div class="hero-actions reveal">
           <a href="/exam" class="btn btn-primary btn-lg">Start Practising — Free</a>
-          <a href="#how" class="btn btn-outline btn-lg">How It Works</a>
+          <button type="button" class="btn btn-outline btn-lg live-demo-btn" id="liveDemoBtn" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Try a Live Demo</span>
+        </button>
+        <a href="#how" class="btn btn-outline btn-lg">How It Works</a>
         </div>
 
         <ul class="trust-row reveal">
@@ -424,8 +428,38 @@
 
   <script src="/js/app.js" defer></script>
   <script src="/js/pwa.js" defer></script>
+  <!-- Live Demo modal -->
+  <div class="demo-overlay" id="demoModal" hidden role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+    <div class="demo-backdrop" data-demo-close></div>
+    <div class="demo-panel">
+      <header class="demo-header">
+        <div class="demo-header-text">
+          <span class="demo-eyebrow">Live Demo</span>
+          <h2 class="demo-title" id="demoModalTitle">Generating a station…</h2>
+        </div>
+        <button type="button" class="demo-close" data-demo-close aria-label="Close live demo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </header>
+      <div class="demo-body" id="demoBody">
+        <div class="demo-loading">
+          <div class="demo-loading-spinner" aria-hidden="true"></div>
+          <p>Asking Gemini for a real OSCE station…</p>
+        </div>
+      </div>
+      <footer class="demo-footer">
+        <a href="/exam" class="btn btn-primary" id="demoStartFullBtn">Start a full exam</a>
+        <button type="button" class="btn btn-outline-dark" data-demo-close>Close</button>
+      </footer>
+    </div>
+  </div>
 </body>
 </html>
+
+
 
 
 

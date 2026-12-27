@@ -1515,6 +1515,14 @@
         if (spec && spec.name) specialtiesByName[spec.name] = spec;
       });
 
+      // Preselect from ?specialty= URL param (used by homepage 'Live demo' modal)
+      const urlParams = new URLSearchParams(window.location.search);
+      const preselect = urlParams.get('specialty');
+      if (preselect && Array.from(select.options).some((o) => o.value === preselect)) {
+        select.value = preselect;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
       console.info('[Exam] Loaded ' + body.data.length + ' specialties from API.');
     } catch (err) {
       console.info('[Exam] Dynamic specialties load skipped (using static options):', err.message);
@@ -1773,6 +1781,7 @@
     init();
   }
 })();
+
 
 
 
