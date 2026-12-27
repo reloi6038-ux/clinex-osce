@@ -462,7 +462,45 @@
   }
 
   initStats();
+
+  /* ============================================================
+     Phase 14.11 — Live countdown for the mini timer in "How It Works"
+     ============================================================ */
+
+  function initHowItWorksPreview() {
+    const timerEl = document.querySelector('.mini-timer-text');
+    if (!timerEl) return;
+
+    const prefersReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      timerEl.textContent = '08:42';
+      return;
+    }
+
+    const resetTo = 8 * 60 + 42; // 08:42
+    const floor = 8 * 60;        // reset when below 08:00
+    let total = resetTo;
+
+    const fmt = (s) => {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    };
+
+    timerEl.textContent = fmt(total);
+    setInterval(() => {
+      total -= 1;
+      if (total < floor) total = resetTo;
+      timerEl.textContent = fmt(total);
+    }, 1000);
+  }
+
+  initHowItWorksPreview();
 })();
+
 
 
 
