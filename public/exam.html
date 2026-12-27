@@ -173,6 +173,77 @@
     </section>
 
     <!-- -------- Running Screen -------- -->
+    <!-- -------- Skeleton Screen (Phase 14.7) -------- -->
+    <section id="skeletonScreen" class="exam-screen hidden" aria-live="polite" aria-busy="true">
+      <div class="exam-container">
+        <div class="skeleton-status" role="status">
+          <span class="skeleton-spinner" aria-hidden="true"></span>
+          <span class="skeleton-status-text" id="skeletonStatusText">Preparing your examination…</span>
+        </div>
+
+        <div class="exam-layout">
+          <article class="station-panel station-panel-skeleton" aria-hidden="true">
+            <header class="station-header station-header-skeleton">
+              <div>
+                <div class="skeleton-line skeleton-line-xs"></div>
+                <div class="skeleton-line skeleton-line-lg"></div>
+              </div>
+              <div class="skeleton-pill"></div>
+            </header>
+            <div class="station-body">
+              <div class="skeleton-section">
+                <div class="skeleton-line skeleton-line-xs"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line" style="width: 65%"></div>
+              </div>
+              <div class="skeleton-split">
+                <div class="skeleton-section">
+                  <div class="skeleton-line skeleton-line-xs"></div>
+                  <div class="skeleton-line" style="width: 80%"></div>
+                  <div class="skeleton-line" style="width: 70%"></div>
+                  <div class="skeleton-line" style="width: 75%"></div>
+                  <div class="skeleton-line" style="width: 60%"></div>
+                </div>
+                <div class="skeleton-section">
+                  <div class="skeleton-line skeleton-line-xs"></div>
+                  <div class="skeleton-line" style="width: 70%"></div>
+                  <div class="skeleton-line" style="width: 85%"></div>
+                  <div class="skeleton-line" style="width: 65%"></div>
+                  <div class="skeleton-line" style="width: 72%"></div>
+                </div>
+              </div>
+              <div class="skeleton-section">
+                <div class="skeleton-line skeleton-line-xs"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line" style="width: 90%"></div>
+                <div class="skeleton-line" style="width: 55%"></div>
+              </div>
+            </div>
+          </article>
+
+          <aside class="answer-panel answer-panel-skeleton" aria-hidden="true">
+            <div class="skeleton-line skeleton-line-xs"></div>
+            <div class="skeleton-textarea"></div>
+            <div class="skeleton-button-row">
+              <div class="skeleton-button"></div>
+              <div class="skeleton-button"></div>
+            </div>
+          </aside>
+
+          <section class="patient-chat patient-chat-skeleton" aria-hidden="true">
+            <div class="skeleton-line skeleton-line-xs" style="width: 50%"></div>
+            <div class="skeleton-line" style="width: 70%"></div>
+            <div class="skeleton-chat-messages">
+              <div class="skeleton-chat-bubble left"></div>
+              <div class="skeleton-chat-bubble right"></div>
+              <div class="skeleton-chat-bubble left"></div>
+            </div>
+            <div class="skeleton-chat-input"></div>
+          </section>
+        </div>
+      </div>
+    </section>
     <section id="runningScreen" class="exam-screen hidden" aria-live="polite">
       <div class="exam-container exam-layout">
 
@@ -416,6 +487,7 @@
   <script src="/js/pwa.js" defer></script>
 </body>
 </html>
+
 
 
 

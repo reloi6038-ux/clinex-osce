@@ -745,3 +745,414 @@ section.hero {
     linear-gradient(165deg, #030c1d 0%, #0a1f44 50%, #102a5c 100%) !important;
   background-size: auto !important;
 }
+
+/* ============================================================
+   Phase 14.8 — Animated station preview in hero
+   ============================================================ */
+
+/* ---------- Two-column hero layout ---------- */
+.hero-split {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 64px;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-split .hero-inner {
+  max-width: none;
+  text-align: left;
+  margin: 0;
+}
+
+.hero-split .hero-subtitle {
+  margin: 0 0 32px;
+  max-width: 520px;
+}
+
+.hero-split .hero-actions {
+  justify-content: flex-start;
+}
+
+.hero-split .trust-row {
+  justify-content: flex-start;
+  margin-bottom: 26px;
+}
+
+/* ---------- Preview card ---------- */
+.hero-preview {
+  position: relative;
+  perspective: 1400px;
+}
+
+.hero-preview::before {
+  content: '';
+  position: absolute;
+  inset: -40px -20px;
+  background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(15, 163, 163, 0.35), transparent 70%);
+  filter: blur(60px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.preview-badge {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  z-index: 10;
+  background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
+  color: var(--navy-900);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(212, 175, 55, 0.45);
+  animation: previewBadgePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes previewBadgePulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+.preview-station {
+  background: var(--white);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.5),
+    0 20px 40px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(212, 175, 55, 0.28);
+  animation: previewFloat 6s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes previewFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* ---------- Preview header ---------- */
+.preview-header {
+  background: linear-gradient(135deg, var(--navy-800), var(--navy-700));
+  color: var(--white);
+  padding: 18px 20px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+}
+
+.preview-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold-500), transparent);
+  opacity: 0.75;
+}
+
+.preview-header-text { min-width: 0; }
+
+.preview-station-label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-400);
+  margin-bottom: 4px;
+}
+
+.preview-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--white);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.preview-timer-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 5px 10px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.preview-timer-icon { color: var(--gold-400); flex: 0 0 auto; }
+
+.preview-timer {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: var(--white);
+  min-width: 42px;
+  text-align: center;
+}
+
+/* ---------- Preview body ---------- */
+.preview-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.preview-patient {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+}
+
+.preview-patient-name {
+  font-weight: 700;
+  color: var(--navy-800);
+}
+
+.preview-patient-sep { color: var(--gray-300); }
+.preview-patient-meta {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.preview-vitals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preview-vital {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  background: var(--off-white);
+  border: 1px solid var(--gray-100);
+  border-radius: 6px;
+  color: var(--navy-800);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.preview-vital-label {
+  color: var(--teal-600);
+  font-weight: 700;
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+}
+
+.preview-scenario {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ---------- Preview chat ---------- */
+.preview-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--off-white);
+  border-radius: var(--r-sm);
+}
+
+.preview-bubble {
+  font-size: 0.78rem;
+  padding: 8px 12px;
+  border-radius: 12px;
+  line-height: 1.45;
+  max-width: 85%;
+  word-break: break-word;
+}
+
+.preview-bubble-user {
+  align-self: flex-end;
+  background: var(--navy-800);
+  color: var(--white);
+  border-bottom-right-radius: 4px;
+  animation: previewBubbleIn 600ms ease-out 500ms both;
+}
+
+.preview-bubble-patient {
+  align-self: flex-start;
+  background: var(--white);
+  color: var(--navy-800);
+  border: 1px solid var(--gray-100);
+  border-bottom-left-radius: 4px;
+  animation: previewBubbleIn 600ms ease-out 1400ms both;
+}
+
+@keyframes previewBubbleIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- Preview tasks ---------- */
+.preview-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preview-task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  padding: 6px 0;
+  position: relative;
+  transition: color 300ms var(--ease);
+}
+
+.preview-task::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gray-300);
+  background: var(--white);
+  flex: 0 0 auto;
+  transition: background 300ms var(--ease), border-color 300ms var(--ease);
+}
+
+.preview-task.is-done::before {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.preview-task.is-done::after {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  width: 6px;
+  height: 3px;
+  border-left: 2px solid white;
+  border-bottom: 2px solid white;
+  transform: translateY(-50%) rotate(-45deg);
+  margin-left: -16px;
+  margin-top: 3px;
+  animation: previewCheckIn 300ms ease-out both;
+}
+
+@keyframes previewCheckIn {
+  from { opacity: 0; transform: translateY(-50%) rotate(-45deg) scale(0.5); }
+  to   { opacity: 1; transform: translateY(-50%) rotate(-45deg) scale(1); }
+}
+
+.preview-task.is-done {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--gray-300);
+  text-decoration-thickness: 1px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .hero-split {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+
+  .hero-split .hero-inner {
+    text-align: center;
+  }
+
+  .hero-split .hero-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-split .hero-actions,
+  .hero-split .trust-row {
+    justify-content: center;
+  }
+
+  .preview-station {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .preview-badge {
+    right: 12px;
+  }
+
+  .hero-preview::before {
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-split {
+    gap: 32px;
+  }
+
+  .preview-station {
+    max-width: 100%;
+  }
+
+  .preview-header {
+    padding: 14px 16px 12px;
+  }
+
+  .preview-title {
+    font-size: 0.96rem;
+  }
+
+  .preview-body {
+    padding: 14px 16px 16px;
+    gap: 12px;
+  }
+
+  .preview-badge {
+    top: -10px;
+    right: 10px;
+    font-size: 0.58rem;
+    padding: 4px 9px;
+  }
+
+  .preview-timer {
+    font-size: 0.84rem;
+    min-width: 38px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .preview-badge,
+  .preview-station,
+  .preview-bubble-user,
+  .preview-bubble-patient,
+  .preview-task.is-done::after {
+    animation: none !important;
+  }
+  .preview-bubble-user,
+  .preview-bubble-patient {
+    opacity: 1;
+    transform: none;
+  }
+}

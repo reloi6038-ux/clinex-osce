@@ -75,7 +75,8 @@
         <span class="orb orb-3"></span>
       </div>
 
-      <div class="container hero-inner">
+      <div class="container hero-split">
+      <div class="hero-inner">
         <span class="eyebrow reveal">Open Source • AI-Powered • No Registration Required</span>
         <h1 class="hero-title reveal">
           Practice. Perform.<br />
@@ -104,7 +105,49 @@
           <span class="status-text">Checking backend status…</span>
         </div>
       </div>
-    </section>
+        <div class="hero-preview reveal" aria-hidden="true">
+      <span class="preview-badge">Live preview</span>
+      <article class="preview-station">
+        <header class="preview-header">
+          <div class="preview-header-text">
+            <span class="preview-station-label">Station 2 of 3</span>
+            <h3 class="preview-title">Chest Pain Assessment</h3>
+          </div>
+          <div class="preview-timer-wrap">
+            <svg class="preview-timer-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span class="preview-timer" id="previewTimer">08:42</span>
+          </div>
+        </header>
+        <div class="preview-body">
+          <div class="preview-patient">
+            <span class="preview-patient-name">Mr. James Okafor</span>
+            <span class="preview-patient-sep">·</span>
+            <span class="preview-patient-meta">58, Male</span>
+          </div>
+          <div class="preview-vitals">
+            <span class="preview-vital"><span class="preview-vital-label">BP</span>148/92</span>
+            <span class="preview-vital"><span class="preview-vital-label">HR</span>96</span>
+            <span class="preview-vital"><span class="preview-vital-label">RR</span>22</span>
+          </div>
+          <p class="preview-scenario">
+            2-hour history of central chest pain, diaphoretic, radiating to left arm.
+          </p>
+          <div class="preview-chat">
+            <div class="preview-bubble preview-bubble-user">What brought you in today?</div>
+            <div class="preview-bubble preview-bubble-patient">I've had this heavy pressure in my chest for about two hours…</div>
+          </div>
+          <ul class="preview-tasks" id="previewTasks">
+            <li class="preview-task">Take a focused history</li>
+            <li class="preview-task">Identify red flags</li>
+            <li class="preview-task">Formulate a differential</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div></section>
 
     <section class="stats-strip" aria-label="Platform highlights">
       <div class="container stats-grid">
@@ -383,6 +426,8 @@
   <script src="/js/pwa.js" defer></script>
 </body>
 </html>
+
+
 
 
 

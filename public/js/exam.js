@@ -289,7 +289,8 @@
     screens: {
       setup: $('#setupScreen'),
       running: $('#runningScreen'),
-      results: $('#resultsScreen')
+      results: $('#resultsScreen'),
+      skeleton: $('#skeletonScreen')
     },
     examMeta: $('#examMeta'),
     examMetaSpecialty: $('#examMetaSpecialty'),
@@ -459,6 +460,13 @@
      Exam start — AI generation
      ============================================================ */
 
+  function showSkeleton(message) {
+    isGenerating = true;
+    const textEl = document.getElementById('skeletonStatusText');
+    if (textEl && message) textEl.textContent = message;
+    showScreen('skeleton');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
   async function handleStartExam() {
     if (isGenerating) return;
 
@@ -472,21 +480,31 @@
     const durationMin = parseInt(DOM.durationSelect.value, 10) || 10;
     const difficulty = DOM.difficultySelect ? DOM.difficultySelect.value : 'Moderate';
 
-    setGenerating(true, `Generating ${count} ${specialty} station${count === 1 ? '' : 's'}…`);
+    // Phase 14.7 — show the full skeleton layout (also sets isGenerating = true)
+    showSkeleton(`Generating ${count} ${specialty} station${count === 1 ? '' : 's'}…`);
 
+    const startedAt = Date.now();
     let result;
     try {
       result = await generateStations(specialty, count, difficulty);
     } catch (err) {
       console.error('[Exam] Unexpected error during generation:', err);
       result = { stations: generateMockStations(specialty, count), source: 'mock' };
-    } finally {
-      setGenerating(false);
     }
+
+    // Minimum skeleton time — prevents a flash when generation completes instantly
+    const elapsed = Date.now() - startedAt;
+    const MIN_SKELETON_MS = 600;
+    if (elapsed < MIN_SKELETON_MS) {
+      await new Promise((r) => setTimeout(r, MIN_SKELETON_MS - elapsed));
+    }
+
+    isGenerating = false;
 
     const { stations, source } = result;
     if (!stations || !stations.length) {
-      console.error('[Exam] No stations available — cannot start.');
+      console.error('[Exam] No stations available — returning to setup.');
+      showScreen('setup');
       return;
     }
 
@@ -511,6 +529,7 @@
     saveState(state);
 
     saveAttemptToBackend(state, getSessionId()).catch(() => {});
+
     showScreen('running');
     renderStation();
     startTimer();
@@ -1754,6 +1773,9 @@
     init();
   }
 })();
+
+
+
 
 
 

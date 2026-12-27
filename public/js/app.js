@@ -127,4 +127,63 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkHealth();
   });
+
+  /* ============================================================
+     Phase 14.8 — Animated station preview in hero
+     ============================================================ */
+
+  function initHeroPreview() {
+    const timerEl = document.getElementById('previewTimer');
+    const tasksEl = document.getElementById('previewTasks');
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---- Timer ----
+    if (timerEl) {
+      if (prefersReducedMotion) {
+        timerEl.textContent = '08:42';
+      } else {
+        let total = 8 * 60 + 42; // 08:42 = 522s
+        const resetTo = 8 * 60 + 42;
+        const floor = 8 * 60; // reset when it drops below 08:00
+        const fmt = (s) => {
+          const m = Math.floor(s / 60);
+          const sec = s % 60;
+          return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+        };
+        timerEl.textContent = fmt(total);
+        setInterval(() => {
+          total -= 1;
+          if (total < floor) total = resetTo;
+          timerEl.textContent = fmt(total);
+        }, 1000);
+      }
+    }
+
+    // ---- Task check-off cycle ----
+    if (tasksEl) {
+      const tasks = tasksEl.querySelectorAll('.preview-task');
+      if (tasks.length) {
+        if (prefersReducedMotion) {
+          // Static state: 2 of 3 checked
+          tasks.forEach((t, i) => t.classList.toggle('is-done', i < 2));
+        } else {
+          let done = 0;
+          const cycle = () => {
+            tasks.forEach((t, i) => t.classList.toggle('is-done', i < done));
+            done += 1;
+            // Pause for 2 extra ticks after all tasks are done before resetting
+            if (done > tasks.length + 2) done = 0;
+          };
+          cycle(); // apply initial state immediately
+          setInterval(cycle, 1800);
+        }
+      }
+    }
+  }
+
+  initHeroPreview();
 })();
+

@@ -1859,3 +1859,161 @@
     opacity: 0.25;
   }
 }
+
+/* ============================================================
+   Phase 14.7 — Skeleton loaders for station generation
+   ============================================================ */
+
+@keyframes skeletonShimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+
+@keyframes skeletonSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- Base shimmer --- */
+.skeleton-line,
+.skeleton-pill,
+.skeleton-textarea,
+.skeleton-button,
+.skeleton-chat-bubble,
+.skeleton-chat-input {
+  background: linear-gradient(
+    90deg,
+    rgba(206, 220, 234, 0.25) 0%,
+    rgba(206, 220, 234, 0.55) 50%,
+    rgba(206, 220, 234, 0.25) 100%
+  );
+  background-size: 800px 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+  border-radius: 6px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.skeleton-line  { height: 12px; margin-bottom: 10px; }
+.skeleton-line-xs { width: 30%; height: 9px; margin-bottom: 12px; }
+.skeleton-line-lg { width: 75%; height: 22px; }
+.skeleton-pill  { width: 90px; height: 24px; border-radius: 999px; }
+
+/* Dark variants for station header */
+.station-header-skeleton .skeleton-line {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.30) 50%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+}
+
+/* --- Status banner --- */
+.skeleton-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, var(--navy-800), var(--navy-700));
+  color: var(--white);
+  border-radius: var(--r-md);
+  margin-bottom: 24px;
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgba(6, 21, 47, 0.25);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.skeleton-status-text { font-size: 0.96rem; }
+
+.skeleton-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--gold-400);
+  border-radius: 50%;
+  animation: skeletonSpin 800ms linear infinite;
+  flex: 0 0 auto;
+}
+
+/* --- Skeleton layout --- */
+.exam-layout .station-panel-skeleton,
+.exam-layout .answer-panel-skeleton,
+.exam-layout .patient-chat-skeleton {
+  pointer-events: none;
+}
+
+.answer-panel-skeleton {
+  position: static;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+}
+
+.skeleton-section { margin-bottom: 24px; }
+.skeleton-section:last-child { margin-bottom: 0; }
+
+.skeleton-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--gray-100);
+}
+
+.skeleton-textarea { height: 280px; border-radius: var(--r-md); }
+.skeleton-button-row { display: flex; gap: 10px; }
+.skeleton-button   { flex: 1; height: 44px; border-radius: var(--r-sm); }
+
+/* --- Chat skeleton --- */
+.patient-chat-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+}
+.skeleton-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--off-white);
+  border-radius: var(--r-sm);
+  height: 200px;
+}
+.skeleton-chat-bubble {
+  height: 42px;
+  border-radius: 14px;
+  max-width: 70%;
+  flex: 0 0 auto;
+}
+.skeleton-chat-bubble.left  { align-self: flex-start; width: 68%; }
+.skeleton-chat-bubble.right { align-self: flex-end; width: 55%; }
+.skeleton-chat-input { height: 44px; border-radius: var(--r-sm); }
+
+/* --- Mobile --- */
+@media (max-width: 900px) {
+  .skeleton-split { grid-template-columns: 1fr; }
+  .skeleton-textarea { height: 220px; }
+}
+
+@media (max-width: 600px) {
+  .skeleton-status { padding: 12px 16px; font-size: 0.9rem; }
+  .skeleton-status-text { font-size: 0.88rem; }
+  .skeleton-chat-messages { height: 160px; }
+}
+
+/* --- Reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line,
+  .skeleton-pill,
+  .skeleton-textarea,
+  .skeleton-button,
+  .skeleton-chat-bubble,
+  .skeleton-chat-input,
+  .skeleton-spinner {
+    animation: none !important;
+    opacity: 0.75;
+  }
+}
