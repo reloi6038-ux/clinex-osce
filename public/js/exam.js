@@ -933,6 +933,23 @@
       `You completed ${stationCount} station${stationCount === 1 ? '' : 's'} in ` +
       `${formatTime(activeMs)} of active time.`;
 
+    // Build grading strip — one chip per station in pending state
+    const strip = document.getElementById('gradingStrip');
+    if (strip) {
+      strip.innerHTML = '';
+      exam.stations.forEach((station, i) => {
+        const chip = document.createElement('li');
+        chip.className = 'grading-chip is-pending';
+        chip.dataset.uid = station._uid;
+        chip.setAttribute('role', 'listitem');
+        chip.innerHTML =
+          `<span class="grading-chip-num">${i + 1}</span>` +
+          `<span class="grading-chip-label">${escapeHtml(station.title || 'Station')}</span>` +
+          '<span class="grading-chip-status"><span class="grading-chip-dot"></span></span>';
+        strip.appendChild(chip);
+      });
+      strip.hidden = false;
+    }
     DOM.reviewList.innerHTML = '';
     exam.stations.forEach((station, i) => {
       const answer = (exam.answers[station._uid] || '').trim();
@@ -950,9 +967,9 @@
       titleEl.textContent = `Station ${i + 1} · ${station.title}`;
 
       const scoreBadge = document.createElement('span');
-      scoreBadge.className = 'review-score-badge';
+      scoreBadge.className = 'review-score-badge is-pending';
       scoreBadge.dataset.uid = station._uid;
-      scoreBadge.textContent = '…';
+      scoreBadge.textContent = '·';
 
       summaryMain.appendChild(titleEl);
       summaryMain.appendChild(scoreBadge);
@@ -1002,17 +1019,65 @@
     DOM.gradingStatus.dataset.state = state;
   }
 
-  function updateStationScoreBadge(uid, assessment) {
+  function updateStationScoreBadge(uid, status, assessment) {
     const badge = document.querySelector(`.review-score-badge[data-uid="${uid}"]`);
     if (!badge) return;
-    if (!assessment) {
+
+    badge.className = 'review-score-badge';
+    badge.textContent = '';
+
+    if (status === 'pending') {
+      badge.classList.add('is-pending');
+      badge.textContent = '·';
+    } else if (status === 'grading') {
+      badge.classList.add('is-grading');
+      // spinner is drawn via CSS ::before — no text needed
+    } else if (status === 'skipped') {
+      badge.classList.add('is-skipped');
       badge.textContent = '—';
-      badge.className = 'review-score-badge';
-      return;
+    } else if (status === 'error') {
+      badge.classList.add('is-error');
+      badge.textContent = '!';
+    } else if (status === 'ok' && assessment) {
+      badge.textContent = `${assessment.score}%`;
+      badge.classList.add(`grade-${slugify(assessment.grade)}`);
+    } else if (assessment) {
+      // Backward-compatible path — treat second arg as assessment
+      badge.textContent = `${assessment.score}%`;
+      badge.classList.add(`grade-${slugify(assessment.grade)}`);
+    } else {
+      badge.classList.add('is-skipped');
+      badge.textContent = '—';
     }
-    badge.textContent = `${assessment.score}%`;
-    badge.className = `review-score-badge grade-${slugify(assessment.grade)}`;
-  }
+}
+
+function updateGradingChip(uid, status, assessment) {
+    const chip = document.querySelector(`.grading-chip[data-uid="${uid}"]`);
+    if (!chip) return;
+
+    chip.classList.remove('is-pending', 'is-grading', 'is-done', 'is-skipped', 'is-error');
+    const statusEl = chip.querySelector('.grading-chip-status');
+    if (!statusEl) return;
+
+    if (status === 'pending') {
+      chip.classList.add('is-pending');
+      statusEl.innerHTML = '<span class="grading-chip-dot"></span>';
+    } else if (status === 'grading') {
+      chip.classList.add('is-grading');
+      statusEl.innerHTML = '<span class="grading-chip-spinner"></span>';
+    } else if (status === 'skipped') {
+      chip.classList.add('is-skipped');
+      statusEl.textContent = '—';
+    } else if (status === 'error') {
+      chip.classList.add('is-error');
+      statusEl.textContent = '!';
+    } else if ((status === 'ok' || !status) && assessment) {
+      chip.classList.add('is-done');
+      statusEl.innerHTML =
+        '<span class="grading-chip-check">✓</span>' +
+        '<span class="grading-chip-score">' + assessment.score + '%</span>';
+    }
+}
 
   function updateStationFeedback(uid, result) {
     const container = document.querySelector(`.station-feedback[data-uid="${uid}"]`);
@@ -1094,18 +1159,24 @@
       if (!answer.trim()) {
         results[idx] = { uid: station._uid, status: 'skipped', assessment: null };
         updateStationFeedback(station._uid, results[idx]);
-        updateStationScoreBadge(station._uid, null);
+        updateStationScoreBadge(station._uid, 'skipped', null);
+        updateGradingChip(station._uid, 'skipped', null);
         completed += 1;
         updateGradingStatus(`Graded ${completed} of ${total} station${total === 1 ? '' : 's'}…`);
         updateHistoryWithScores(exam, results);
         return;
       }
 
+      // Mark this station as actively grading (per-station indicator)
+      updateStationScoreBadge(station._uid, 'grading', null);
+      updateGradingChip(station._uid, 'grading', null);
+
       try {
         const assessment = await callAssessment(exam.specialty, station, answer);
         results[idx] = { uid: station._uid, status: 'ok', assessment };
         updateStationFeedback(station._uid, results[idx]);
-        updateStationScoreBadge(station._uid, assessment);
+        updateStationScoreBadge(station._uid, 'ok', assessment);
+        updateGradingChip(station._uid, 'ok', assessment);
       } catch (err) {
         console.warn(`[Exam] Assessment failed for "${station.title}":`, err.message);
         results[idx] = {
@@ -1115,7 +1186,8 @@
           error: err.message
         };
         updateStationFeedback(station._uid, results[idx]);
-        updateStationScoreBadge(station._uid, null);
+        updateStationScoreBadge(station._uid, 'error', null);
+        updateGradingChip(station._uid, 'error', null);
       }
 
       completed += 1;
@@ -1781,6 +1853,10 @@
     init();
   }
 })();
+
+
+
+
 
 
 

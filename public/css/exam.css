@@ -2017,3 +2017,212 @@
     opacity: 0.75;
   }
 }
+
+/* ============================================================
+   Phase 14.12 — Per-station grading progress
+   ============================================================ */
+
+/* ---------- Grading strip ---------- */
+.grading-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 14px 16px;
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+  list-style: none;
+}
+
+.grading-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  background: var(--off-white);
+  border: 1px solid var(--gray-100);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background 250ms ease, border-color 250ms ease, color 250ms ease;
+  max-width: 100%;
+}
+
+.grading-chip-num {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gray-200);
+  color: var(--navy-800);
+  display: grid;
+  place-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  transition: background 250ms ease, color 250ms ease;
+}
+
+.grading-chip-label {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grading-chip-status {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* State: pending */
+.grading-chip.is-pending .grading-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gray-300);
+  display: block;
+}
+
+/* State: grading */
+.grading-chip.is-grading {
+  background: rgba(15, 163, 163, 0.06);
+  border-color: rgba(15, 163, 163, 0.28);
+  color: var(--teal-600);
+}
+.grading-chip.is-grading .grading-chip-num {
+  background: var(--teal-500);
+  color: var(--white);
+}
+.grading-chip.is-grading .grading-chip-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(15, 163, 163, 0.25);
+  border-top-color: var(--teal-500);
+  border-radius: 50%;
+  display: block;
+  animation: gradingSpin 700ms linear infinite;
+}
+
+@keyframes gradingSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* State: done */
+.grading-chip.is-done {
+  background: rgba(31, 157, 107, 0.08);
+  border-color: rgba(31, 157, 107, 0.30);
+  color: var(--success);
+}
+.grading-chip.is-done .grading-chip-num {
+  background: var(--success);
+  color: var(--white);
+}
+.grading-chip.is-done .grading-chip-check {
+  color: var(--success);
+  font-weight: 700;
+}
+.grading-chip.is-done .grading-chip-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy-800);
+}
+
+/* State: skipped */
+.grading-chip.is-skipped {
+  color: var(--text-muted);
+  font-style: italic;
+  background: var(--off-white);
+  border-style: dashed;
+}
+.grading-chip.is-skipped .grading-chip-num {
+  background: var(--gray-100);
+  color: var(--text-muted);
+}
+
+/* State: error */
+.grading-chip.is-error {
+  background: rgba(192, 57, 43, 0.06);
+  border-color: rgba(192, 57, 43, 0.28);
+  color: var(--danger);
+}
+.grading-chip.is-error .grading-chip-num {
+  background: var(--danger);
+  color: var(--white);
+}
+
+/* ---------- Review-badge state extensions ---------- */
+.review-score-badge.is-pending {
+  background: var(--gray-100);
+  color: var(--text-muted);
+  min-width: 32px;
+  text-align: center;
+}
+
+.review-score-badge.is-grading {
+  background: rgba(15, 163, 163, 0.12);
+  color: var(--teal-600);
+  min-width: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.review-score-badge.is-grading::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: 2px solid rgba(15, 163, 163, 0.25);
+  border-top-color: var(--teal-500);
+  border-radius: 50%;
+  animation: gradingSpin 700ms linear infinite;
+}
+
+.review-score-badge.is-skipped {
+  background: var(--gray-100);
+  color: var(--text-muted);
+  font-style: italic;
+  min-width: 32px;
+  text-align: center;
+}
+
+.review-score-badge.is-error {
+  background: rgba(192, 57, 43, 0.15);
+  color: var(--danger);
+  font-weight: 700;
+  min-width: 32px;
+  text-align: center;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+  .grading-strip {
+    padding: 12px;
+    gap: 6px;
+  }
+  .grading-chip {
+    font-size: 0.76rem;
+    padding: 5px 10px 5px 6px;
+    gap: 6px;
+  }
+  .grading-chip-label {
+    max-width: 90px;
+  }
+  .grading-chip-num {
+    width: 18px;
+    height: 18px;
+    font-size: 0.62rem;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .grading-chip.is-grading .grading-chip-spinner,
+  .review-score-badge.is-grading::before {
+    animation: none !important;
+  }
+}
