@@ -53,6 +53,7 @@
         const eased = 1 - Math.pow(1 - progress, 3);
         el.textContent = Math.round(target * eased) + suffix;
         if (progress < 1) requestAnimationFrame(tick);
+      else el.dataset.animated = '1';
       };
       requestAnimationFrame(tick);
     };
@@ -349,6 +350,119 @@
   }
 
   initLiveDemo();
+
+  /* ============================================================
+     Phase 14.10 — Live-updating statistics strip
+     Fetches /api/stats on load + polls every 60s while visible.
+     Numbers animate when they change. Fallback: keep static HTML defaults.
+     ============================================================ */
+
+  function initStats() {
+    const ids = {
+      specialties:  'statSpecialties',
+      stations:     'statStations',
+      exams:        'statExams',
+      certificates: 'statCertificates'
+    };
+    const els = {};
+    Object.entries(ids).forEach(([k, id]) => {
+      els[k] = document.getElementById(id);
+    });
+    if (!els.specialties) return; // Not on homepage
+
+    const liveBadge = document.getElementById('statsLiveBadge');
+    const POLL_MS = 60000;
+
+    let pollTimer = null;
+    let lastFetchAt = 0;
+
+    function animateNumber(el, from, to, suffix) {
+      const duration = 700;
+      const start = performance.now();
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const val = Math.round(from + (to - from) * eased);
+        el.textContent = val + (suffix || '');
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function updateStat(el, newValue) {
+      if (!el) return;
+      const suffix = el.dataset.suffix || '';
+      const safeValue = Math.max(0, parseInt(newValue, 10) || 0);
+      const wasAnimated = el.dataset.animated === '1';
+
+      el.dataset.count = String(safeValue);
+
+      if (wasAnimated) {
+        const current = parseInt((el.textContent || '0').replace(/[^\d]/g, ''), 10) || 0;
+        if (current !== safeValue) {
+          animateNumber(el, current, safeValue, suffix);
+        }
+      }
+      // Else: observer hasn't run yet — it will animate from 0 to new data-count when scrolled in
+    }
+
+    async function fetchStats() {
+      try {
+        const res = await fetch('/api/stats', { headers: { Accept: 'application/json' } });
+        if (!res.ok) {
+          if (liveBadge) liveBadge.classList.add('is-stale');
+          return;
+        }
+        const body = await res.json();
+        if (!body || !body.success || !body.data) {
+          if (liveBadge) liveBadge.classList.add('is-stale');
+          return;
+        }
+
+        const data = body.data;
+        lastFetchAt = Date.now();
+
+        if (data.databaseConnected === false) {
+          if (liveBadge) liveBadge.classList.add('is-stale');
+          return;
+        }
+
+        if (liveBadge) liveBadge.classList.remove('is-stale');
+
+        updateStat(els.specialties,  data.specialties);
+        updateStat(els.stations,     data.stationsGenerated);
+        updateStat(els.exams,        data.examsCompleted);
+        updateStat(els.certificates, data.certificatesIssued);
+      } catch (err) {
+        if (liveBadge) liveBadge.classList.add('is-stale');
+        console.info('[Stats] fetch failed (keeping static defaults):', err.message);
+      }
+    }
+
+    function schedulePoll() {
+      if (pollTimer) clearTimeout(pollTimer);
+      pollTimer = setTimeout(async () => {
+        if (document.visibilityState === 'visible') {
+          await fetchStats();
+        }
+        schedulePoll();
+      }, POLL_MS);
+    }
+
+    // Initial fetch — fire and forget
+    fetchStats();
+    schedulePoll();
+
+    // Refresh quickly when tab becomes visible again after being hidden
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && (Date.now() - lastFetchAt) > 30000) {
+        fetchStats();
+      }
+    });
+  }
+
+  initStats();
 })();
+
 
 

@@ -154,22 +154,30 @@
   </div></section>
 
     <section class="stats-strip" aria-label="Platform highlights">
-      <div class="container stats-grid">
-        <div class="stat reveal">
-          <div class="stat-num" data-count="22">0</div>
-          <div class="stat-label">Medical Specialties</div>
+      <div class="container">
+        <div class="stats-live-row">
+          <span class="stats-live-badge" id="statsLiveBadge" title="Live data from the ClinEx OSCE database">
+            <span class="stats-live-dot" aria-hidden="true"></span>
+            <span class="stats-live-text">Live</span>
+          </span>
         </div>
-        <div class="stat reveal">
-          <div class="stat-num" data-count="100" data-suffix="%">0</div>
-          <div class="stat-label">Free, Forever</div>
-        </div>
-        <div class="stat reveal">
-          <div class="stat-num" data-count="0">0</div>
-          <div class="stat-label">Sign-ups Required</div>
-        </div>
-        <div class="stat reveal">
-          <div class="stat-num">MIT</div>
-          <div class="stat-label">Open Source Licence</div>
+        <div class="stats-grid">
+          <div class="stat reveal">
+            <div class="stat-num" data-count="22" id="statSpecialties">0</div>
+            <div class="stat-label">Medical Specialties</div>
+          </div>
+          <div class="stat reveal">
+            <div class="stat-num" data-count="0" id="statStations">0</div>
+            <div class="stat-label">Stations Generated</div>
+          </div>
+          <div class="stat reveal">
+            <div class="stat-num" data-count="0" id="statExams">0</div>
+            <div class="stat-label">Exams Completed</div>
+          </div>
+          <div class="stat reveal">
+            <div class="stat-num" data-count="0" id="statCertificates">0</div>
+            <div class="stat-label">Certificates Issued</div>
+          </div>
         </div>
       </div>
     </section>
@@ -458,6 +466,7 @@
   </div>
 </body>
 </html>
+
 
 
 

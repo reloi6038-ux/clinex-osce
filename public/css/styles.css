@@ -1445,3 +1445,76 @@ section.hero {
     animation: none !important;
   }
 }
+
+/* ============================================================
+   Phase 14.10 — Live-updating statistics strip
+   ============================================================ */
+
+/* ---------- Live pill above the stats grid ---------- */
+.stats-live-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.stats-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--success, #1f9d6b);
+  background: rgba(31, 157, 107, 0.1);
+  border: 1px solid rgba(31, 157, 107, 0.28);
+  transition: background 300ms ease, border-color 300ms ease, color 300ms ease;
+}
+
+.stats-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success, #1f9d6b);
+  box-shadow: 0 0 0 3px rgba(31, 157, 107, 0.22);
+  animation: statsLivePulse 1.7s ease-in-out infinite;
+}
+
+@keyframes statsLivePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.82); }
+}
+
+/* Offline / stale variant — used by app.js when API returns databaseConnected: false */
+.stats-live-badge.is-stale {
+  color: var(--gold-500, #d4af37);
+  background: rgba(212, 175, 55, 0.1);
+  border-color: rgba(212, 175, 55, 0.35);
+}
+.stats-live-badge.is-stale .stats-live-dot {
+  background: var(--gold-500, #d4af37);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+  animation: none;
+}
+.stats-live-badge.is-stale .stats-live-text::after {
+  content: ' (offline)';
+  font-weight: 600;
+}
+
+/* ---------- Stat num — tabular numerals so changing widths don't jitter ---------- */
+.stat-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px) {
+  .stats-live-row { margin-bottom: 16px; }
+  .stats-live-badge { font-size: 0.64rem; padding: 5px 12px; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .stats-live-dot { animation: none !important; }
+}
