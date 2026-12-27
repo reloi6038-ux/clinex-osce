@@ -628,6 +628,8 @@
       autosaveHandle = setTimeout(() => {
         saveState(state);
         setAutosaveStatus('saved');
+      renderStationProgress(); // Phase 14.14 — reflect answered state
+    
       }, 500);
     });
   }
@@ -1864,7 +1866,122 @@ function updateGradingChip(uid, status, assessment) {
   } else {
     init();
   }
+
+  /* ============================================================
+     Phase 14.14 — Station progress strip (robust re-apply)
+     Self-contained. Appended before the IIFE close.
+     Uses a wrapper pattern for renderStation (no brace counting — the
+     function contains template literals that would break a naive brace walk).
+     ============================================================ */
+
+  if (DOM && !DOM.stationProgress) {
+    DOM.stationProgress = document.getElementById('stationProgress');
+  }
+
+  function renderStationProgress() {
+    if (!state || !DOM.stationProgress) return;
+    const current = state.currentIndex;
+
+    DOM.stationProgress.innerHTML = '';
+
+    state.stations.forEach((station, i) => {
+      const rawAnswer = state.answers[station._uid];
+      const hasAnswer = typeof rawAnswer === 'string' && rawAnswer.trim().length > 0;
+
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'station-progress-chip';
+      chip.dataset.index = String(i);
+      chip.dataset.uid = station._uid;
+      chip.setAttribute('role', 'tab');
+
+      let stateClass = '';
+      let indicator = '';
+      let ariaLabel = '';
+
+      if (i === current) {
+        stateClass = ' is-current';
+        if (hasAnswer) indicator = '\u2713';
+        chip.setAttribute('aria-current', 'true');
+        ariaLabel = 'Station ' + (i + 1) + ': ' + (station.title || 'Station') + (hasAnswer ? ' \u2014 answered' : '') + ' \u2014 current';
+      } else if (hasAnswer) {
+        stateClass = ' is-answered';
+        indicator = '\u2713';
+        ariaLabel = 'Station ' + (i + 1) + ': ' + (station.title || 'Station') + ' \u2014 answered';
+      } else if (i < current) {
+        stateClass = ' is-missed';
+        indicator = '!';
+        ariaLabel = 'Station ' + (i + 1) + ': ' + (station.title || 'Station') + ' \u2014 not answered, click to revisit';
+      } else {
+        stateClass = ' is-pending';
+        ariaLabel = 'Station ' + (i + 1) + ': ' + (station.title || 'Station') + ' \u2014 not yet visited';
+      }
+
+      chip.className += stateClass;
+      chip.setAttribute('aria-label', ariaLabel);
+
+      const numEl = document.createElement('span');
+      numEl.className = 'station-progress-num';
+      numEl.textContent = String(i + 1);
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'station-progress-title';
+      titleEl.textContent = station.title || 'Station';
+
+      chip.appendChild(numEl);
+      chip.appendChild(titleEl);
+
+      if (indicator) {
+        const indEl = document.createElement('span');
+        indEl.className = 'station-progress-indicator';
+        indEl.textContent = indicator;
+        chip.appendChild(indEl);
+      }
+
+      DOM.stationProgress.appendChild(chip);
+    });
+  }
+
+  function goToStation(index) {
+    if (!state) return;
+    if (index < 0 || index >= state.stations.length) return;
+    if (index === state.currentIndex) return;
+    saveState(state);
+    state.currentIndex = index;
+    resetStationTimer();
+    saveState(state);
+    renderStation();
+    updateTimerDisplay();
+  }
+
+  function bindStationProgressClicks() {
+    if (!DOM.stationProgress) return;
+    DOM.stationProgress.addEventListener('click', (e) => {
+      const chip = e.target.closest('.station-progress-chip');
+      if (!chip) return;
+      const idx = parseInt(chip.dataset.index, 10);
+      if (Number.isNaN(idx)) return;
+      goToStation(idx);
+    });
+  }
+
+  bindStationProgressClicks();
+
+  // Wrap renderStation to auto-refresh the progress strip after every call.
+  // Reassigning a function declaration binding is allowed in strict mode.
+  (function wrapRenderStation() {
+    if (typeof renderStation !== 'function') return;
+    if (renderStation.__origProgressRender) return;
+    var __orig = renderStation;
+    renderStation = function () {
+      __orig.apply(this, arguments);
+      try { renderStationProgress(); } catch (_) {}
+    };
+    renderStation.__origProgressRender = true;
+  })();
 })();
+
+
 
 
 
