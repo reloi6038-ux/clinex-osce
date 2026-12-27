@@ -2226,3 +2226,114 @@
     animation: none !important;
   }
 }
+
+/* ============================================================
+   Phase 14.13 — Compact timer bar on mobile
+   Single-row layout: "STATION 2 OF 3 · 08:42" + icon-only pause.
+   Progress bar becomes a 3px hairline at the bottom of the bar.
+   ============================================================ */
+
+/* Default: hide compact timer on desktop / tablet */
+.timer-compact { display: none; }
+
+@media (max-width: 600px) {
+  /* Slightly smaller header to free vertical space */
+  .exam-header { height: 56px; padding: 0 16px; }
+
+  /* Timer bar: compact single-row layout */
+  .timer-bar {
+    top: 56px;
+    padding: 6px 14px 10px;
+  }
+
+  .timer-bar-inner {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    min-height: 28px;
+  }
+
+  /* Hide the desktop timer block (label + big MM:SS) */
+  .timer-display-wrap { display: none; }
+
+  /* Show the compact line */
+  .timer-compact {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--white);
+  }
+
+  .timer-compact-station {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .timer-compact-sep {
+    color: var(--gold-400);
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+
+  .timer-compact-time {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+
+  /* Progress bar → 3px hairline along the bottom edge of the bar.
+     .timer-bar is position:sticky, which is a positioning context,
+     so bottom:0 pins to the bar itself (not the inner padded area). */
+  .timer-progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    border-radius: 0;
+    order: initial;
+    flex-basis: auto;
+  }
+
+  .timer-progress-fill { border-radius: 0; }
+
+  /* Pause button → icon-only, compact square */
+  .timer-pause-btn {
+    padding: 6px;
+    gap: 0;
+    flex: 0 0 auto;
+  }
+
+  #pauseLabel { display: none; }
+
+  /* When paused, keep the green tint visible — the icon colour is
+     now the only visual cue on mobile */
+  .timer-pause-btn.is-paused {
+    background: rgba(31, 157, 107, 0.35);
+    border-color: rgba(31, 157, 107, 0.6);
+  }
+}
+
+/* Very narrow screens: shrink further */
+@media (max-width: 380px) {
+  .timer-compact-station { font-size: 0.7rem; letter-spacing: 0.06em; }
+  .timer-compact-time    { font-size: 1.05rem; }
+  .timer-bar             { padding: 6px 10px 10px; }
+}
+
+/* Reduced motion: no impact (no animations added), keep the styles as-is */

@@ -351,6 +351,15 @@
     resumeDiscardBtn: $('#resumeDiscardBtn')
   };
 
+  // Compact timer refs — runtime fallback in case the DOM literal is missing them
+  if (DOM && !DOM.timerCompactTime) {
+    DOM.timerCompactTime = document.getElementById('timerCompactTime');
+  }
+  if (DOM && !DOM.timerCompactStation) {
+    DOM.timerCompactStation = document.getElementById('timerCompactStation');
+  }
+
+
   /* ============================================================
      Runtime state
      ============================================================ */
@@ -546,6 +555,7 @@
 
     DOM.examMetaSpecialty.textContent = state.specialty;
     DOM.examMetaStation.textContent = `Station ${state.currentIndex + 1} of ${state.stations.length}`;
+    if (DOM.timerCompactStation) DOM.timerCompactStation.textContent = `Station ${state.currentIndex + 1} of ${state.stations.length}`;
 
     DOM.stationNumber.textContent = `Station ${state.currentIndex + 1} of ${state.stations.length}`;
     DOM.stationTitle.textContent = station.title;
@@ -645,7 +655,9 @@
     const total = state.durationMs;
     const pct = Math.max(0, Math.min(1, remaining / total));
 
-    DOM.timerDisplay.textContent = formatTime(remaining);
+    const __timeStr = formatTime(remaining);
+    DOM.timerDisplay.textContent = __timeStr;
+    if (DOM.timerCompactTime) DOM.timerCompactTime.textContent = __timeStr;
     DOM.timerProgress.style.width = `${pct * 100}%`;
 
     DOM.timerBar.classList.remove('is-warning', 'is-critical', 'is-paused');
@@ -1853,6 +1865,9 @@ function updateGradingChip(uid, status, assessment) {
     init();
   }
 })();
+
+
+
 
 
 
