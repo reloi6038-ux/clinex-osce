@@ -626,3 +626,63 @@
 @media (prefers-reduced-motion: reduce) {
   /* No animations — sparkline is static. */
 }
+
+/* ============================================================
+   Phase 14.18 — "Practice again" CTA on history rows
+   ============================================================ */
+
+/* Allow the summary to wrap if the CTA doesn't fit (mobile narrow screens) */
+.history-item summary {
+  flex-wrap: wrap;
+}
+
+.history-practice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 163, 163, 0.08);
+  border: 1px solid rgba(15, 163, 163, 0.35);
+  color: var(--teal-600, #0d8f8f);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.history-practice-btn:hover,
+.history-practice-btn:focus-visible {
+  background: rgba(15, 163, 163, 0.16);
+  border-color: var(--teal-500, #0fa3a3);
+  color: var(--teal-500, #0fa3a3);
+}
+
+.history-practice-btn:focus-visible {
+  outline: 3px solid var(--gold-400, #e6c766);
+  outline-offset: 2px;
+}
+
+.history-practice-btn svg { flex-shrink: 0; }
+
+/* Mobile: icon only to save horizontal space */
+@media (max-width: 600px) {
+  .history-practice-btn {
+    padding: 6px;
+    gap: 0;
+  }
+  .history-practice-btn .practice-label {
+    display: none;
+  }
+  .history-summary-right {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-practice-btn { transition: none !important; }
+}
