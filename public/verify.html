@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8" />
   <script>
     try {
       var __t = localStorage.getItem('clinex_theme');
@@ -11,9 +12,8 @@
       }
     } catch (e) {}
   </script>
-  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Verify a ClinEx OSCE certificate — confirm its authenticity via the unique certificate ID." />
+  <meta name="description" content="Verify a ClinEx OSCE certificate — confirm its authenticity via the unique certificate ID or scan its QR code." />
   <meta name="theme-color" content="#0A1F44" />
   <title>Verify Certificate — ClinEx OSCE</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -25,16 +25,6 @@
 <body class="verify-body">
 
   <header class="verify-header">
-  <script>
-    try {
-      var __t = localStorage.getItem('clinex_theme');
-      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else if (__t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch (e) {}
-  </script>
     <a href="/" class="brand brand-compact" aria-label="ClinEx OSCE home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" width="30" height="30">
@@ -51,17 +41,24 @@
       </span>
       <span class="brand-text">ClinEx <strong>OSCE</strong></span>
     </a>
-    <a href="/" class="verify-back-link">← Back to Home</a>
+
+    <nav class="verify-nav" aria-label="Verify page navigation">
+      <a href="/learn">Learn</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/exam" class="verify-nav-cta">Start Practising</a>
+    </nav>
   </header>
 
   <main class="verify-main">
     <div class="verify-container">
 
+      <!-- Loading -->
       <div id="verifyLoading" class="verify-state verify-loading" hidden>
         <div class="verify-spinner" aria-hidden="true"></div>
         <p>Verifying certificate…</p>
       </div>
 
+      <!-- Form — verify by ID -->
       <div id="verifyForm" class="verify-state verify-form">
         <div class="verify-icon verify-icon-search" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -93,6 +90,7 @@
         </p>
       </div>
 
+      <!-- Not found -->
       <div id="verifyNotFound" class="verify-state verify-error" hidden>
         <div class="verify-icon verify-icon-error" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -106,9 +104,12 @@
           The certificate ID you are trying to verify does not match any certificate
           in our records. Please double-check the link or QR code.
         </p>
-        <p class="verify-error-actions"><button type="button" class="btn btn-primary" id="verifyTryAgainBtn">Try another ID</button></p>
+        <p class="verify-error-actions">
+          <button type="button" class="btn btn-primary" id="verifyTryAgainBtn">Try another ID</button>
+        </p>
       </div>
 
+      <!-- Valid -->
       <div id="verifyValid" class="verify-state verify-valid" hidden>
         <div class="verify-icon verify-icon-valid" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -150,8 +151,8 @@
 
         <div class="verify-actions">
           <a id="verifyDownloadLink" class="btn btn-primary" download>Download PDF</a>
-          <a href="/" class="btn btn-outline-dark">Back to ClinEx OSCE</a>
           <button type="button" class="btn btn-outline-dark" id="verifyAnotherBtn">Verify another</button>
+          <a href="/" class="btn btn-outline-dark">Back to Home</a>
         </div>
       </div>
 
@@ -167,6 +168,3 @@
   <script src="/js/dark.js" defer></script>
 </body>
 </html>
-
-
-

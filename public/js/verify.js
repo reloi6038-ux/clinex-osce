@@ -1,15 +1,15 @@
 'use strict';
 
 (function () {
-  const $ = (sel) => document.querySelector(sel);
-  const params = new URLSearchParams(window.location.search);
-  const initialIdentifier = params.get('slug');
+  var $ = function (sel) { return document.querySelector(sel); };
+  var params = new URLSearchParams(window.location.search);
+  var initialIdentifier = params.get('slug');
 
-  const STATES = ['verifyLoading', 'verifyNotFound', 'verifyValid', 'verifyForm'];
+  var STATES = ['verifyLoading', 'verifyNotFound', 'verifyValid', 'verifyForm'];
 
   function showState(id) {
-    STATES.forEach((stateId) => {
-      const el = document.getElementById(stateId);
+    STATES.forEach(function (stateId) {
+      var el = document.getElementById(stateId);
       if (el) el.hidden = stateId !== id;
     });
   }
@@ -25,7 +25,7 @@
   }
 
   function renderValid(data) {
-    const c = data.certificate;
+    var c = data.certificate;
     $('#verifyRecipient').textContent = c.recipientName;
     $('#verifySpecialty').textContent = c.specialty;
     $('#verifyScore').textContent = c.overallScore + '%';
@@ -34,15 +34,15 @@
     $('#verifyIssuedAt').textContent = formatDate(c.issuedAt);
     $('#verifyCertId').textContent = c.certificateId;
 
-    const countEl = $('#verifyCount');
+    var countEl = $('#verifyCount');
     if (countEl) {
-      const n = c.verificationCount || 1;
+      var n = c.verificationCount || 1;
       countEl.innerHTML =
         'This certificate has been verified <strong>' + n + '</strong> time' +
         (n === 1 ? '' : 's') + '.';
     }
 
-    const dl = $('#verifyDownloadLink');
+    var dl = $('#verifyDownloadLink');
     if (dl) {
       dl.href = '/api/certificates/' + encodeURIComponent(c.certificateId) + '/download';
     }
@@ -55,7 +55,7 @@
   }
 
   function showForm(prefill) {
-    const input = document.getElementById('verifyFormInput');
+    var input = document.getElementById('verifyFormInput');
     if (input) {
       if (prefill) input.value = prefill;
       input.focus();
@@ -65,7 +65,7 @@
   }
 
   async function lookUp(identifier) {
-    const trimmed = String(identifier || '').trim();
+    var trimmed = String(identifier || '').trim();
     if (!trimmed) {
       showForm();
       return;
@@ -73,15 +73,15 @@
 
     showState('verifyLoading');
     try {
-      const response = await fetch(
+      var response = await fetch(
         '/api/certificates/verify/' + encodeURIComponent(trimmed),
         { headers: { Accept: 'application/json' } }
       );
-      const body = await response.json();
+      var body = await response.json();
       if (body && body.success && body.data && body.data.valid && body.data.certificate) {
         renderValid(body.data);
         try {
-          const url = new URL(window.location.href);
+          var url = new URL(window.location.href);
           url.searchParams.set('slug', trimmed);
           window.history.replaceState(null, '', url.toString());
         } catch (_) {}
@@ -95,13 +95,13 @@
   }
 
   function bindForm() {
-    const form = document.getElementById('verifyFormForm');
+    var form = document.getElementById('verifyFormForm');
     if (!form) return;
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
-      const input = document.getElementById('verifyFormInput');
+      var input = document.getElementById('verifyFormInput');
       if (!input) return;
-      const value = input.value.trim();
+      var value = input.value.trim();
       if (!value) {
         input.focus();
         return;
@@ -111,11 +111,11 @@
   }
 
   function bindNavigationButtons() {
-    const anotherBtn = document.getElementById('verifyAnotherBtn');
+    var anotherBtn = document.getElementById('verifyAnotherBtn');
     if (anotherBtn) {
-      anotherBtn.addEventListener('click', () => {
+      anotherBtn.addEventListener('click', function () {
         try {
-          const url = new URL(window.location.href);
+          var url = new URL(window.location.href);
           url.searchParams.delete('slug');
           window.history.replaceState(null, '', url.toString());
         } catch (_) {}
@@ -123,9 +123,9 @@
       });
     }
 
-    const tryAgainBtn = document.getElementById('verifyTryAgainBtn');
+    var tryAgainBtn = document.getElementById('verifyTryAgainBtn');
     if (tryAgainBtn) {
-      tryAgainBtn.addEventListener('click', () => {
+      tryAgainBtn.addEventListener('click', function () {
         showForm();
       });
     }
@@ -142,11 +142,11 @@
 
     showState('verifyLoading');
     try {
-      const response = await fetch(
+      var response = await fetch(
         '/api/certificates/verify/' + encodeURIComponent(initialIdentifier),
         { headers: { Accept: 'application/json' } }
       );
-      const body = await response.json();
+      var body = await response.json();
       if (body && body.success && body.data && body.data.valid && body.data.certificate) {
         renderValid(body.data);
       } else {
