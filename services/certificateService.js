@@ -104,11 +104,19 @@ async function createCertificate({ attemptId, sessionId, recipientName, overallS
 /* Verify by slug (public)                                             */
 /* ------------------------------------------------------------------ */
 
-async function verifyBySlug(slug) {
-  if (!slug || typeof slug !== 'string') return { valid: false };
+async function verifyBySlug(identifier) {
+  if (!identifier || typeof identifier !== 'string') return { valid: false };
+  const trimmed = identifier.trim();
+  if (!trimmed) return { valid: false };
 
-  const cert = await Certificate.findOne({ verificationSlug: slug }).lean();
+  // Try slug first (QR codes use slug); fall back to certificateId (printed on certs)
+  let cert = await Certificate.findOne({ verificationSlug: trimmed }).lean();
+  if (!cert) {
+    cert = await Certificate.findOne({ certificateId: trimmed }).lean();
+  }
   if (!cert) return { valid: false };
+
+  const slug = cert.verificationSlug;
 
   await Verification.updateOne(
     { verificationSlug: slug },
@@ -286,4 +294,5 @@ module.exports = {
   generateCertificatePDF,
   buildVerifyUrl
 };
+
 

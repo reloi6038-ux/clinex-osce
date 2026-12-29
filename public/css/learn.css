@@ -210,3 +210,79 @@
     transition: none !important;
   }
 }
+
+/* ============================================================
+   Phase 14.25 — "Practise this" CTA per Learn card
+   ============================================================ */
+
+.learn-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--gray-100, #e8eef5);
+  background: rgba(15, 163, 163, 0.03);
+}
+
+.learn-practise-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted, #6b7c93);
+  line-height: 1.35;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.learn-practise-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--teal-500, #0fa3a3), var(--teal-400, #14b8b8));
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  box-shadow: 0 6px 18px rgba(15, 163, 163, 0.30);
+  transition: transform 150ms ease, box-shadow 200ms ease;
+}
+
+.learn-practise-btn:hover,
+.learn-practise-btn:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(15, 163, 163, 0.42);
+}
+
+.learn-practise-btn:focus-visible {
+  outline: 3px solid var(--gold-400, #e6c766);
+  outline-offset: 2px;
+}
+
+.learn-practise-btn svg { flex-shrink: 0; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  .learn-card-footer {
+    padding: 12px 20px 16px;
+    gap: 8px;
+  }
+  .learn-practise-meta { font-size: 0.7rem; }
+  .learn-practise-btn { padding: 7px 13px; font-size: 0.8rem; }
+}
+
+@media (max-width: 380px) {
+  .learn-practise-meta { display: none; }
+  .learn-practise-btn { flex: 1; justify-content: center; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .learn-practise-btn { transition: none !important; }
+  .learn-practise-btn:hover { transform: none; }
+}

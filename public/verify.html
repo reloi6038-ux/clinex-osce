@@ -36,9 +36,40 @@
   <main class="verify-main">
     <div class="verify-container">
 
-      <div id="verifyLoading" class="verify-state verify-loading">
+      <div id="verifyLoading" class="verify-state verify-loading" hidden>
         <div class="verify-spinner" aria-hidden="true"></div>
         <p>Verifying certificate…</p>
+      </div>
+
+      <div id="verifyForm" class="verify-state verify-form">
+        <div class="verify-icon verify-icon-search" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
+        <h1>Verify a Certificate</h1>
+        <p class="verify-form-intro">
+          Enter the certificate ID printed at the bottom of any ClinEx OSCE certificate,
+          or scan its QR code.
+        </p>
+        <form class="verify-form-form" id="verifyFormForm" novalidate>
+          <label for="verifyFormInput" class="sr-only">Certificate ID</label>
+          <input
+            type="text"
+            id="verifyFormInput"
+            class="verify-form-input"
+            placeholder="e.g. cert-mh3r5x8r-a1b2c3d4"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+          />
+          <button type="submit" class="btn btn-primary verify-form-btn" id="verifyFormBtn">Verify</button>
+        </form>
+        <p class="verify-form-hint">
+          The certificate ID appears at the bottom of every certificate, next to the issue date.
+        </p>
       </div>
 
       <div id="verifyNotFound" class="verify-state verify-error" hidden>
@@ -54,6 +85,7 @@
           The certificate ID you are trying to verify does not match any certificate
           in our records. Please double-check the link or QR code.
         </p>
+        <p class="verify-error-actions"><button type="button" class="btn btn-primary" id="verifyTryAgainBtn">Try another ID</button></p>
       </div>
 
       <div id="verifyValid" class="verify-state verify-valid" hidden>
@@ -98,6 +130,7 @@
         <div class="verify-actions">
           <a id="verifyDownloadLink" class="btn btn-primary" download>Download PDF</a>
           <a href="/" class="btn btn-outline-dark">Back to ClinEx OSCE</a>
+          <button type="button" class="btn btn-outline-dark" id="verifyAnotherBtn">Verify another</button>
         </div>
       </div>
 
@@ -112,4 +145,5 @@
   <script src="/js/pwa.js" defer></script>
 </body>
 </html>
+
 
