@@ -1,0 +1,1291 @@
+/* ============================================================
+   ClinEx OSCE — Phase 14.21 Exam page v2
+   Premium redesign: station · answer · chat (with mobile sheet)
+   Loads after exam.css and overrides the layout.
+   ============================================================ */
+
+/* ---------- Body ---------- */
+.exam-body {
+  background: #f5f8fc;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: #0a1f44;
+}
+
+/* ---------- Header (glassmorphic) ---------- */
+.exam-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: rgba(10, 31, 68, 0.94);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  color: #ffffff;
+  height: 64px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 4px 24px rgba(6, 21, 47, 0.32);
+}
+
+.exam-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.86rem;
+  color: #e8eef5;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.exam-meta-specialty { font-weight: 600; color: #ffffff; }
+.exam-meta-sep { color: #e6c766; }
+
+.exam-exit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: #e8eef5;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+.exam-exit-btn:hover {
+  border-color: #e6c766;
+  color: #e6c766;
+  background: rgba(212, 175, 55, 0.08);
+}
+
+/* ---------- Timer bar ---------- */
+.timer-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 80;
+  background: linear-gradient(180deg, #0a1f44 0%, #06152f 100%);
+  color: #ffffff;
+  padding: 12px 24px 14px;
+  border-bottom: 2px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 8px 24px rgba(6, 21, 47, 0.35);
+  transition: background 250ms ease;
+}
+.timer-bar.is-warning {
+  background: linear-gradient(180deg, #b87815 0%, #9a6a0f 100%);
+  border-bottom-color: rgba(255, 220, 130, 0.6);
+}
+.timer-bar.is-critical {
+  background: linear-gradient(180deg, #b91c1c 0%, #9b1e1e 100%);
+  border-bottom-color: rgba(255, 180, 180, 0.7);
+}
+.timer-bar.is-paused {
+  background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+}
+
+.timer-bar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.timer-display-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.timer-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.7);
+}
+.timer-display {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.timer-progress-track {
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.timer-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5cd6d6, #14b8b8);
+  transition: width 250ms linear, background 250ms ease;
+}
+.timer-bar.is-warning .timer-progress-fill { background: linear-gradient(90deg, #e6c766, #f5b942); }
+.timer-bar.is-critical .timer-progress-fill { background: linear-gradient(90deg, #ff6b6b, #ff4040); }
+
+.timer-pause-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.timer-pause-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.timer-pause-btn.is-paused {
+  background: rgba(31, 157, 107, 0.35);
+  border-color: rgba(31, 157, 107, 0.6);
+}
+
+/* Compact timer (mobile) — hidden on desktop by default */
+.timer-compact { display: none; }
+
+/* ---------- Main area ---------- */
+.exam-main { flex: 1; width: 100%; }
+.exam-screen { display: block; }
+.hidden { display: none !important; }
+
+.exam-container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 96px;
+}
+.exam-container-narrow { max-width: 860px; }
+
+/* ---------- Progress strip ---------- */
+.station-progress-container {
+  padding-top: 20px;
+  padding-bottom: 0;
+}
+.station-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.station-progress-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 999px;
+  background: #f5f8fc;
+  border: 1.5px solid #d5dfeb;
+  color: #3a4a60;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease;
+  max-width: 100%;
+}
+.station-progress-chip:hover:not(.is-current) { border-color: #14b8b8; }
+.station-progress-chip:focus-visible {
+  outline: 3px solid #e6c766;
+  outline-offset: 2px;
+}
+.station-progress-num {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #d5dfeb;
+  color: #0a1f44;
+}
+.station-progress-title {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.station-progress-indicator {
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.station-progress-chip.is-current {
+  background: rgba(15, 163, 163, 0.10);
+  border-color: #0fa3a3;
+  color: #0d8f8f;
+  font-weight: 600;
+  cursor: default;
+}
+.station-progress-chip.is-current .station-progress-num { background: #0fa3a3; color: #fff; }
+
+.station-progress-chip.is-answered {
+  background: rgba(31, 157, 107, 0.08);
+  border-color: rgba(31, 157, 107, 0.45);
+  color: #1f9d6b;
+}
+.station-progress-chip.is-answered .station-progress-num { background: #1f9d6b; color: #fff; }
+.station-progress-chip.is-answered .station-progress-indicator { color: #1f9d6b; }
+
+.station-progress-chip.is-missed {
+  background: rgba(192, 57, 43, 0.08);
+  border-color: rgba(192, 57, 43, 0.55);
+  color: #c0392b;
+  font-weight: 600;
+}
+.station-progress-chip.is-missed .station-progress-num { background: #c0392b; color: #fff; }
+.station-progress-chip.is-missed .station-progress-indicator { color: #c0392b; }
+
+.station-progress-chip.is-pending { opacity: 0.72; }
+
+/* ---------- Running layout — 2-column, chat always present ---------- */
+.exam-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr);
+  grid-template-areas:
+    "station answer"
+    "station chat";
+  grid-template-rows: auto auto;
+  gap: 20px 24px;
+  align-items: start;
+  padding-top: 24px;
+}
+.exam-layout > .station-panel { grid-area: station; }
+.exam-layout > .answer-panel { grid-area: answer; }
+.exam-layout > .patient-chat { grid-area: chat; }
+
+/* ---------- Station panel ---------- */
+.station-panel {
+  background: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(6, 21, 47, 0.12), 0 4px 12px rgba(6, 21, 47, 0.06);
+}
+.station-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 32px 24px;
+  background: linear-gradient(135deg, #0a1f44, #102a5c);
+  color: #ffffff;
+  position: relative;
+}
+.station-header::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #d4af37, transparent);
+  opacity: 0.55;
+}
+.station-header-main { min-width: 0; }
+.station-number {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e6c766;
+  margin-bottom: 6px;
+}
+.station-title {
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.station-difficulty {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  color: #f0dc9a;
+}
+
+.station-body {
+  padding: 26px 32px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.station-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0d8f8f;
+  margin: 0 0 10px;
+}
+.station-scenario {
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: #0a1f44;
+  margin: 0;
+}
+
+.station-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e8eef5;
+}
+
+.info-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+.info-list dt {
+  color: #6b7c93;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.info-list dd { margin: 0; color: #0a1f44; font-weight: 500; }
+
+.task-list {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.94rem;
+  color: #0a1f44;
+  line-height: 1.55;
+  list-style: decimal;
+}
+.task-list li::marker { color: #0fa3a3; font-weight: 700; }
+
+/* ---------- Answer panel ---------- */
+.answer-panel {
+  background: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 22px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 16px 48px rgba(6, 21, 47, 0.12), 0 4px 12px rgba(6, 21, 47, 0.06);
+}
+
+.answer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.answer-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0fa3a3;
+  margin: 0;
+}
+
+.autosave-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: #6b7c93;
+  font-weight: 500;
+}
+.autosave-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #1f9d6b;
+}
+.autosave-indicator.is-saving .autosave-dot {
+  background: #d4af37;
+  animation: pulseDot 800ms ease-in-out infinite;
+}
+.autosave-indicator.is-saving { color: #d4af37; }
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.answer-textarea {
+  flex: 1;
+  min-height: 220px;
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  padding: 14px 16px;
+  border: 1px solid #d5dfeb;
+  border-radius: 14px;
+  background: #f5f8fc;
+  color: #0a1f44;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+.answer-textarea:focus {
+  outline: none;
+  border-color: #0fa3a3;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 163, 163, 0.15);
+}
+
+.answer-review-hint { text-align: center; padding: 0; }
+.review-link {
+  background: none;
+  border: none;
+  color: #0d8f8f;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.review-link:hover { color: #0fa3a3; text-decoration-thickness: 2px; }
+.review-link:focus-visible {
+  outline: 2px solid #e6c766;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.answer-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+.answer-actions .btn { flex: 1; gap: 6px; }
+.answer-actions .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 250ms ease, background 250ms ease, color 250ms ease, border-color 250ms ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: linear-gradient(135deg, #0fa3a3, #14b8b8);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 163, 163, 0.35);
+}
+.btn-primary:hover { box-shadow: 0 14px 36px rgba(15, 163, 163, 0.5); transform: translateY(-1px); }
+.btn-outline-dark {
+  background: transparent;
+  color: #0a1f44;
+  border: 1px solid #d5dfeb;
+}
+.btn-outline-dark:hover:not([disabled]) {
+  border-color: #0a1f44;
+  background: #f8fafc;
+}
+
+/* ---------- Chat panel (always mounted) ---------- */
+.patient-chat {
+  background: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 22px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 16px 48px rgba(6, 21, 47, 0.12), 0 4px 12px rgba(6, 21, 47, 0.06);
+  max-height: 520px;
+}
+
+.patient-chat-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e8eef5;
+}
+.patient-chat-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0fa3a3;
+  margin: 0 0 4px;
+}
+.patient-chat-subtitle {
+  font-size: 0.78rem;
+  color: #6b7c93;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.patient-chat-messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 120px;
+  max-height: 260px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f5f8fc;
+  border-radius: 12px;
+}
+
+.patient-chat-empty {
+  color: #6b7c93;
+  font-size: 0.85rem;
+  font-style: italic;
+  text-align: center;
+  padding: 20px 8px;
+  line-height: 1.55;
+}
+
+.patient-chat-msg { display: flex; max-width: 100%; }
+.patient-chat-msg.is-user { justify-content: flex-end; }
+.patient-chat-msg.is-patient { justify-content: flex-start; }
+
+.patient-chat-bubble {
+  max-width: 85%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.patient-chat-msg.is-user .patient-chat-bubble {
+  background: #0a1f44;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+.patient-chat-msg.is-patient .patient-chat-bubble {
+  background: #ffffff;
+  color: #0a1f44;
+  border: 1px solid #e8eef5;
+  border-bottom-left-radius: 4px;
+}
+.patient-chat-msg.is-patient .patient-chat-bubble::before {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #0fa3a3;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.patient-chat-error {
+  background: rgba(192, 57, 43, 0.06);
+  border: 1px solid rgba(192, 57, 43, 0.2);
+  color: #c0392b;
+  font-size: 0.82rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.patient-chat-form {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.patient-chat-input {
+  flex: 1;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 10px 14px;
+  border: 1px solid #d5dfeb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0a1f44;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.patient-chat-input:focus {
+  outline: none;
+  border-color: #0fa3a3;
+  box-shadow: 0 0 0 3px rgba(15, 163, 163, 0.15);
+}
+.patient-chat-input:disabled { background: #f5f8fc; color: #6b7c93; cursor: not-allowed; }
+.patient-chat-send {
+  flex: 0 0 auto;
+  padding: 10px 18px;
+  background: linear-gradient(135deg, #0fa3a3, #14b8b8);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: box-shadow 150ms ease;
+}
+.patient-chat-send:hover:not(:disabled) { box-shadow: 0 8px 20px rgba(15, 163, 163, 0.4); }
+.patient-chat-send:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.patient-chat-typing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  background: #ffffff;
+  border: 1px solid #e8eef5;
+  border-radius: 14px;
+  border-bottom-left-radius: 4px;
+  max-width: 85%;
+  align-self: flex-start;
+}
+.patient-chat-typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0fa3a3;
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+.patient-chat-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.patient-chat-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ---------- Floating chat toggle (mobile-only, hidden on desktop) ---------- */
+.chat-toggle-fab {
+  display: none;
+}
+
+/* ============================================================
+   TABLET (<900px) — single column, chat stacks
+   ============================================================ */
+@media (max-width: 900px) {
+  .exam-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "station"
+      "answer"
+      "chat";
+    gap: 16px;
+  }
+  .station-split { grid-template-columns: 1fr; gap: 18px; }
+  .patient-chat { max-height: 440px; }
+}
+
+/* ============================================================
+   MOBILE (<600px) — chat becomes a slide-up sheet
+   ============================================================ */
+@media (max-width: 600px) {
+  .exam-header { height: 56px; padding: 0 16px; }
+  .exam-meta { display: none; }
+  .exam-exit-btn span { display: none; }
+
+  .timer-bar { top: 56px; padding: 6px 14px 10px; }
+  .timer-bar-inner { flex-wrap: nowrap; align-items: center; gap: 10px; min-height: 28px; }
+  .timer-display-wrap { display: none; }
+
+  .timer-compact {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+  .timer-compact-station {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .timer-compact-sep { color: #e6c766; font-weight: 700; flex: 0 0 auto; }
+  .timer-compact-time {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+
+  .timer-progress-track {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    border-radius: 0;
+    flex-basis: auto;
+    order: initial;
+  }
+  .timer-progress-fill { border-radius: 0; }
+
+  .timer-pause-btn { padding: 6px; gap: 0; flex: 0 0 auto; }
+  #pauseLabel { display: none; }
+
+  .exam-container { padding: 20px 14px 96px; }
+  .station-progress-container { padding-top: 12px; }
+  .station-progress { gap: 6px; }
+  .station-progress-chip {
+    font-size: 0.74rem;
+    padding: 6px 10px 6px 6px;
+    gap: 6px;
+  }
+  .station-progress-num { width: 18px; height: 18px; font-size: 0.62rem; }
+  .station-progress-title { max-width: 78px; }
+
+  .exam-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "station"
+      "answer";
+    padding-top: 16px;
+    gap: 14px;
+  }
+
+  /* Chat panel on mobile becomes a slide-up sheet — hidden until toggled */
+  .exam-layout > .patient-chat {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    top: auto;
+    width: 100%;
+    max-width: 100%;
+    max-height: 82vh;
+    height: auto;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    padding: 16px 16px 18px;
+    z-index: 400;
+    transform: translateY(100%);
+    transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 -20px 60px rgba(6, 21, 47, 0.35);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .exam-layout > .patient-chat.is-open {
+    transform: translateY(0);
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  .patient-chat::before {
+    /* Drag handle visual */
+    content: '';
+    position: absolute;
+    top: 8px; left: 50%;
+    width: 40px; height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: #c3cfdd;
+  }
+  .patient-chat-header { padding-top: 6px; }
+  .patient-chat-messages { max-height: 42vh; min-height: 160px; }
+  .patient-chat-input { font-size: 0.94rem; }
+  .patient-chat-send { padding: 10px 16px; font-size: 0.9rem; }
+
+  /* Floating chat toggle button */
+  .chat-toggle-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 350;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0fa3a3, #14b8b8);
+    color: #ffffff;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: none;
+    box-shadow: 0 12px 32px rgba(15, 163, 163, 0.45);
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 200ms ease;
+  }
+  .chat-toggle-fab:active { transform: scale(0.97); }
+  .chat-toggle-fab svg { flex-shrink: 0; }
+  .chat-toggle-fab[aria-expanded="true"] { display: none; }
+
+  /* Backdrop when sheet is open */
+  .chat-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 21, 47, 0.5);
+    backdrop-filter: blur(3px);
+    z-index: 390;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+  }
+  .chat-sheet-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .station-header { padding: 20px 20px 18px; }
+  .station-title { font-size: 1.15rem; }
+  .station-body { padding: 20px 20px 24px; gap: 18px; }
+  .station-scenario { font-size: 0.98rem; }
+
+  .answer-panel { padding: 18px; }
+  .answer-textarea { min-height: 200px; }
+
+  .answer-actions { gap: 8px; }
+  .answer-actions .btn { padding: 11px 14px; font-size: 0.9rem; }
+}
+
+/* ============================================================
+   Small mobile (<380px) — even tighter
+   ============================================================ */
+@media (max-width: 380px) {
+  .timer-compact-station { font-size: 0.7rem; letter-spacing: 0.06em; }
+  .timer-compact-time { font-size: 1.05rem; }
+  .timer-bar { padding: 6px 10px 10px; }
+  .station-title { font-size: 1.05rem; }
+}
+
+/* ---------- Modals (self-contained — matches exam/dashboard modals) ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: modalFadeIn 200ms ease;
+}
+.modal[hidden] { display: none; }
+@keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 21, 47, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.modal-panel {
+  position: relative;
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 32px 28px 26px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 40px 100px rgba(6, 21, 47, 0.4), 0 12px 32px rgba(6, 21, 47, 0.25);
+  animation: modalSlideUp 250ms ease;
+}
+.modal-panel-wide { max-width: 640px; }
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  margin: 0 0 10px;
+  color: #0a1f44;
+}
+.modal-text {
+  color: #3a4a60;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  margin: 0 0 22px;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.modal-actions .btn { min-width: 120px; }
+.btn-danger {
+  background: linear-gradient(135deg, #d64545, #b91c1c);
+  color: #ffffff;
+  border: none;
+}
+.btn-danger:hover { filter: brightness(1.08); }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .patient-chat { transition: none !important; }
+  .chat-sheet-backdrop { transition: none !important; }
+}
+
+/* ============================================================
+   Phase 14.22 — Chat always inline on mobile
+   Removes the slide-up sheet. Chat stacks below the answer panel
+   like any other card. FAB and backdrop hidden.
+   ============================================================ */
+
+@media (max-width: 600px) {
+  /* Reserve a grid row for the chat */
+  .exam-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "station"
+      "answer"
+      "chat";
+    gap: 14px;
+  }
+
+  /* Override the sheet — chat becomes a plain inline panel */
+  .exam-layout > .patient-chat {
+    position: static !important;
+    transform: none !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+    border-radius: 22px;
+    border: 1px solid rgba(212, 175, 55, 0.15);
+    padding: 16px;
+    box-shadow: 0 16px 48px rgba(6, 21, 47, 0.12), 0 4px 12px rgba(6, 21, 47, 0.06);
+    z-index: auto;
+    margin-top: 0;
+  }
+
+  /* No drag handle needed anymore */
+  .exam-layout > .patient-chat::before { display: none; }
+
+  /* Hide the FAB and its backdrop — no longer needed */
+  .chat-toggle-fab { display: none !important; }
+  .chat-sheet-backdrop { display: none !important; }
+
+  /* Messages area stays scrollable within the inline panel */
+  .patient-chat-messages {
+    max-height: 260px;
+    min-height: 120px;
+  }
+
+  .patient-chat-header { padding-top: 0; }
+  .patient-chat-title { font-size: 0.78rem; }
+  .patient-chat-subtitle { font-size: 0.74rem; }
+}
+
+/* ============================================================
+   Phase 14.23 — Desktop & tablet layout fix
+   Desktop (>=1024px): 3 columns — Station | Notes | Chat
+   Answer & Chat are sticky and full viewport height so both stay
+   visible while the station scrolls on the left.
+   Tablet (600–1023px): Station on top; Notes & Chat side-by-side below.
+   Mobile (<600px): unchanged stacked layout from Phase 14.22.
+   ============================================================ */
+
+/* Hide the mobile FAB and backdrop on everything larger than mobile */
+@media (min-width: 600px) {
+  .chat-toggle-fab,
+  .chat-sheet-backdrop {
+    display: none !important;
+  }
+}
+
+/* ---------- Desktop: 3-column workstation ---------- */
+@media (min-width: 1024px) {
+  .exam-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.9fr) minmax(260px, 0.95fr);
+    grid-template-areas: "station answer chat";
+    grid-template-rows: auto;
+    gap: 20px;
+    align-items: start;
+    padding-top: 24px;
+  }
+
+  .exam-layout > .station-panel {
+    grid-area: station;
+    min-width: 0;
+  }
+
+  /* Sticky Notes panel — fixed viewport height so the textarea grows */
+  .exam-layout > .answer-panel {
+    grid-area: answer;
+    position: sticky;
+    top: 140px;
+    height: calc(100vh - 160px);
+    max-height: calc(100vh - 160px);
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .exam-layout > .answer-panel .answer-textarea {
+    flex: 1 1 auto;
+    min-height: 160px;
+    overflow-y: auto;
+    resize: none;
+  }
+
+  /* Sticky Chat panel — same height as Notes, messages flex to fill */
+  .exam-layout > .patient-chat {
+    grid-area: chat;
+    position: sticky !important;
+    top: 140px;
+    height: calc(100vh - 160px);
+    max-height: calc(100vh - 160px);
+    min-height: 360px;
+    transform: none !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 22px;
+  }
+
+  .exam-layout > .patient-chat .patient-chat-messages {
+    flex: 1 1 auto;
+    min-height: 160px;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  /* Tighten station panel for the ~460px column */
+  .station-header { padding: 22px 24px 18px; }
+  .station-body   { padding: 20px 24px 24px; gap: 18px; }
+  .station-title  { font-size: 1.3rem; }
+  .station-scenario { font-size: 0.98rem; }
+}
+
+/* ---------- Tablet / small desktop: Station top, Notes + Chat below ---------- */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .exam-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "station station"
+      "answer chat";
+    grid-template-rows: auto auto;
+    gap: 16px;
+    align-items: start;
+    padding-top: 20px;
+  }
+
+  .exam-layout > .station-panel {
+    grid-area: station;
+    min-width: 0;
+  }
+
+  .exam-layout > .answer-panel {
+    grid-area: answer;
+    position: static;
+    height: auto;
+    max-height: none;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .exam-layout > .answer-panel .answer-textarea {
+    min-height: 180px;
+  }
+
+  .exam-layout > .patient-chat {
+    grid-area: chat;
+    position: static !important;
+    height: auto;
+    max-height: 460px;
+    transform: none !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .exam-layout > .patient-chat .patient-chat-messages {
+    flex: 1 1 auto;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+}
+
+/* ============================================================
+   Phase 14.24 — Fix desktop station clipping + viewport-locked
+   3-column workstation.
+   - Global: allow long values to wrap (fixes tablet/mobile too)
+   - Desktop (>=1024px) while exam running:
+       * body locked to 100vh, no page scroll
+       * station panel scrolls internally with sticky header
+       * Patient and Vitals stacked in the narrow station column
+       * Answer and Chat fill full column height
+   Toggled by body.is-exam-running (set via JS Phase 14.24).
+   ============================================================ */
+
+/* ---------- Global wrap safety (all breakpoints) ---------- */
+.station-panel,
+.station-body,
+.station-section,
+.station-split > .station-section,
+.info-list {
+  min-width: 0;
+}
+.info-list dt {
+  white-space: normal;
+}
+.info-list dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.station-scenario,
+.task-list li {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ---------- Desktop: viewport-locked workstation ---------- */
+@media (min-width: 1024px) {
+  body.exam-body.is-exam-running {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  body.is-exam-running .exam-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body.is-exam-running #runningScreen {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body.is-exam-running .station-progress-container {
+    flex: 0 0 auto;
+    padding-top: 14px;
+    padding-bottom: 6px;
+  }
+
+  body.is-exam-running .exam-container.exam-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.9fr) minmax(260px, 0.95fr);
+    grid-template-areas: "station answer chat";
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 20px;
+    padding-top: 8px;
+    padding-bottom: 16px;
+    overflow: hidden;
+  }
+
+  /* Station panel scrolls internally; header stays sticky at its top */
+  body.is-exam-running .exam-layout > .station-panel {
+    grid-area: station;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    scrollbar-gutter: stable;
+  }
+  body.is-exam-running .exam-layout > .station-panel .station-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  /* Answer panel fills column height; textarea flexes */
+  body.is-exam-running .exam-layout > .answer-panel {
+    grid-area: answer;
+    position: static;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  body.is-exam-running .exam-layout > .answer-panel .answer-textarea {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    resize: none;
+  }
+
+  /* Chat panel fills column height; messages flex */
+  body.is-exam-running .exam-layout > .patient-chat {
+    grid-area: chat;
+    position: static !important;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: none !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+  body.is-exam-running .exam-layout > .patient-chat .patient-chat-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  /* Stack Patient and Vitals in the narrow station column — no clipping */
+  body.is-exam-running .station-split {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}

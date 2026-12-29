@@ -2070,7 +2070,639 @@ function updateGradingChip(uid, status, assessment) {
   }
 
   bindReviewStation();
+
+  /* ============================================================
+     Phase 14.19 — Simulated patient chat (robust re-apply)
+     Appended before the IIFE close. Uses unique names prefixed with
+     __sp to avoid clashing with any existing Phase 6 definitions.
+     ============================================================ */
+
+  // CSS safety net — if the original .patient-chat rules were lost, add the
+  // minimum styles so the panel is visible and functional.
+  if (!document.getElementById('__sp-css')) {
+    var __spStyle = document.createElement('style');
+    __spStyle.id = '__sp-css';
+    __spStyle.textContent =
+      '.patient-chat{background:#fff;border:1px solid #e8eef5;border-radius:22px;' +
+      'box-shadow:0 10px 30px rgba(6,21,47,.10);padding:18px 20px;display:flex;' +
+      'flex-direction:column;gap:12px;max-height:520px;margin-top:20px;}' +
+      '.patient-chat-header{padding-bottom:10px;border-bottom:1px solid #e8eef5;}' +
+      '.patient-chat-title{font-size:.82rem;font-weight:700;text-transform:uppercase;' +
+      'letter-spacing:.08em;color:#0d8f8f;margin:0 0 4px;}' +
+      '.patient-chat-subtitle{font-size:.78rem;color:#6b7c93;margin:0;line-height:1.4;}' +
+      '.patient-chat-messages{flex:1 1 auto;overflow-y:auto;min-height:120px;' +
+      'max-height:280px;display:flex;flex-direction:column;gap:10px;' +
+      'background:#f5f8fc;border-radius:8px;padding:12px;}' +
+      '.patient-chat-empty{color:#6b7c93;font-size:.85rem;font-style:italic;' +
+      'text-align:center;padding:20px 8px;line-height:1.5;}' +
+      '.patient-chat-msg{display:flex;max-width:100%;}' +
+      '.patient-chat-msg.is-user{justify-content:flex-end;}' +
+      '.patient-chat-msg.is-patient{justify-content:flex-start;}' +
+      '.patient-chat-bubble{max-width:85%;padding:9px 13px;border-radius:14px;' +
+      'font-size:.88rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;}' +
+      '.patient-chat-msg.is-user .patient-chat-bubble{background:#0a1f44;color:#fff;' +
+      'border-bottom-right-radius:4px;}' +
+      '.patient-chat-msg.is-patient .patient-chat-bubble{background:#fff;color:#0a1f44;' +
+      'border:1px solid #e8eef5;border-bottom-left-radius:4px;}' +
+      '.patient-chat-error{background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.18);' +
+      'color:#c0392b;font-size:.82rem;padding:8px 12px;border-radius:8px;text-align:center;}' +
+      '.patient-chat-form{display:flex;gap:8px;align-items:stretch;}' +
+      '.patient-chat-input{flex:1;font:inherit;font-size:.9rem;padding:10px 14px;' +
+      'border:1px solid #d5dfeb;border-radius:8px;background:#fff;color:#0a1f44;}' +
+      '.patient-chat-input:focus{outline:none;border-color:#0fa3a3;' +
+      'box-shadow:0 0 0 3px rgba(15,163,163,.15);}' +
+      '.patient-chat-send{flex:0 0 auto;padding:10px 18px;' +
+      'background:linear-gradient(135deg,#0fa3a3,#14b8b8);color:#fff;border:none;' +
+      'border-radius:8px;font-weight:600;font-size:.88rem;cursor:pointer;}' +
+      '.patient-chat-send:hover:not(:disabled){box-shadow:0 8px 20px rgba(15,163,163,.4);}' +
+      '.patient-chat-send:disabled{opacity:.55;cursor:not-allowed;}';
+    document.head.appendChild(__spStyle);
+  }
+
+  function __spGetChatForStation(uid) {
+    if (!state) return [];
+    if (!state.chats) state.chats = {};
+    if (!Array.isArray(state.chats[uid])) state.chats[uid] = [];
+    return state.chats[uid];
+  }
+
+  function __spGetPatientName(station) {
+    if (!station || !station.patient) return 'the patient';
+    return station.patient.Name || station.patient.name || 'the patient';
+  }
+
+  function __spEscapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  function __spEnsureChatPanel() {
+    if (document.querySelector('.patient-chat')) return;
+    var examLayout = document.querySelector('.exam-layout');
+    if (!examLayout) {
+      console.warn('[Exam] Cannot render chat panel — .exam-layout not found');
+      return;
+    }
+
+    var panel = document.createElement('section');
+    panel.className = 'patient-chat';
+    panel.id = 'patientChat';
+    panel.setAttribute('aria-label', 'Simulated patient chat');
+    panel.innerHTML =
+      '<header class="patient-chat-header">' +
+        '<div>' +
+          '<h3 class="patient-chat-title">Simulated Patient</h3>' +
+          '<p class="patient-chat-subtitle">Ask questions to practice history-taking. AI-powered, stays in character.</p>' +
+        '</div>' +
+      '</header>' +
+      '<div class="patient-chat-messages" id="patientChatMessages" aria-live="polite"></div>' +
+      '<form class="patient-chat-form" id="patientChatForm">' +
+        '<input type="text" id="patientChatInput" class="patient-chat-input" placeholder="Ask the patient a question\u2026" autocomplete="off" />' +
+        '<button type="submit" class="patient-chat-send" id="patientChatSend">Send</button>' +
+      '</form>';
+
+    examLayout.appendChild(panel);
+
+    var form = document.getElementById('patientChatForm');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('patientChatInput');
+        if (!input) return;
+        var text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        __spSendPatientMessage(text);
+      });
+    }
+  }
+
+  function __spRenderChatMessages(chat, station) {
+    var box = document.getElementById('patientChatMessages');
+    if (!box) return;
+
+    if (!chat || chat.length === 0) {
+      var name = __spGetPatientName(station);
+      box.innerHTML =
+        '<div class="patient-chat-empty">Ask ' + __spEscapeHtml(name) + ' a question to begin. ' +
+        'Try: "What brought you in today?" or "Can you describe the pain?"</div>';
+      return;
+    }
+
+    var html = chat.map(function (m) {
+      if (m.role === 'error') {
+        return '<div class="patient-chat-error">' + __spEscapeHtml(m.content) + '</div>';
+      }
+      var cls = m.role === 'user' ? 'is-user' : 'is-patient';
+      return '<div class="patient-chat-msg ' + cls + '">' +
+        '<div class="patient-chat-bubble">' + __spEscapeHtml(m.content) + '</div>' +
+      '</div>';
+    }).join('');
+    box.innerHTML = html;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function __spShowTyping() {
+    var box = document.getElementById('patientChatMessages');
+    if (!box) return;
+    if (document.getElementById('patientChatTyping')) return;
+    var typing = document.createElement('div');
+    typing.className = 'patient-chat-typing';
+    typing.id = 'patientChatTyping';
+    typing.innerHTML =
+      '<span class="patient-chat-typing-dot"></span>' +
+      '<span class="patient-chat-typing-dot"></span>' +
+      '<span class="patient-chat-typing-dot"></span>';
+    box.appendChild(typing);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function __spHideTyping() {
+    var typing = document.getElementById('patientChatTyping');
+    if (typing) typing.remove();
+  }
+
+  async function __spSendPatientMessage(text) {
+    if (!state) return;
+    var station = state.stations[state.currentIndex];
+    if (!station) return;
+
+    var chat = __spGetChatForStation(station._uid);
+    chat.push({ role: 'user', content: text });
+    __spRenderChatMessages(chat, station);
+    saveState(state);
+
+    var sendBtn = document.getElementById('patientChatSend');
+    var input = document.getElementById('patientChatInput');
+    if (sendBtn) sendBtn.disabled = true;
+    if (input) input.disabled = true;
+    __spShowTyping();
+
+    try {
+      var response = await fetch('/api/exams/simulated-patient', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          station: {
+            title: station.title,
+            scenario: station.scenario,
+            patient: station.patient || {},
+            vitals: station.vitals || {},
+            specialty: state.specialty
+          },
+          messages: chat
+            .filter(function (m) { return m.role !== 'error'; })
+            .map(function (m) { return { role: m.role === 'user' ? 'user' : 'model', content: m.content }; })
+        })
+      });
+
+      if (!response.ok) throw new Error('Patient unavailable (HTTP ' + response.status + ')');
+      var body = await response.json();
+      if (!body.success || !body.data || !body.data.reply) {
+        throw new Error('Unexpected response from patient service');
+      }
+      chat.push({ role: 'model', content: body.data.reply });
+      saveState(state);
+    } catch (err) {
+      chat.push({ role: 'error', content: 'Patient did not respond: ' + err.message });
+    } finally {
+      __spHideTyping();
+      __spRenderChatMessages(chat, station);
+      if (sendBtn) sendBtn.disabled = false;
+      if (input) { input.disabled = false; input.focus(); }
+    }
+  }
+
+  // Wrap renderStation so the chat panel is created + refreshed on every call.
+  // The wrapper pattern (function reassignment) is safe in strict mode inside an IIFE.
+  (function __spWrapRenderStation() {
+    if (typeof renderStation !== 'function') return;
+    if (renderStation.__origChatRender) return;
+    var __orig = renderStation;
+    renderStation = function () {
+      __orig.apply(this, arguments);
+      try {
+        __spEnsureChatPanel();
+        if (state && state.stations && state.stations[state.currentIndex]) {
+          var station = state.stations[state.currentIndex];
+          __spRenderChatMessages(__spGetChatForStation(station._uid), station);
+        }
+      } catch (e) {
+        console.warn('[Exam] Chat panel render failed:', e.message);
+      }
+    };
+    renderStation.__origChatRender = true;
+  })();
+
+  console.info('[Exam] Simulated patient chat module active (Phase 14.19)');
+
+  /* ============================================================
+     Phase 14.20 — Universal chat watcher (polling)
+     Runs every 500ms. If the running screen is visible and the
+     chat panel is missing, it mounts it. Uses the Phase 14.19
+     __spEnsureChatPanel if available; otherwise creates a minimal
+     inline panel so this block is fully self-contained.
+     ============================================================ */
+
+  window.__spDebug = {
+    version: '14.20',
+    status: function () {
+      var running = document.getElementById('runningScreen');
+      return {
+        runningVisible: !!(running && !running.classList.contains('hidden')),
+        examLayout:     !!document.querySelector('.exam-layout'),
+        chatPanel:      !!document.querySelector('.patient-chat'),
+        cssSafetyNet:   !!document.getElementById('__sp-css'),
+        hasEnsureFn:    typeof __spEnsureChatPanel === 'function',
+        hasState:       !!state,
+        currentStation: state && state.currentIndex
+      };
+    }
+  };
+
+  (function __spUniversalWatcher() {
+    function ensureMount() {
+      var running = document.getElementById('runningScreen');
+      if (!running || running.classList.contains('hidden')) return;
+      if (document.querySelector('.patient-chat')) return;
+
+      var examLayout = running.querySelector('.exam-layout');
+      if (!examLayout) return;
+
+      // Prefer the Phase 14.19 __spEnsureChatPanel if it's there
+      if (typeof __spEnsureChatPanel === 'function') {
+        try {
+          __spEnsureChatPanel();
+        } catch (e) {
+          console.warn('[Exam] __spEnsureChatPanel failed — falling back:', e.message);
+        }
+      }
+
+      // Fallback: create the panel ourselves if Phase 14.19 functions are missing
+      if (!document.querySelector('.patient-chat')) {
+        var panel = document.createElement('section');
+        panel.className = 'patient-chat';
+        panel.id = 'patientChat';
+        panel.setAttribute('aria-label', 'Simulated patient chat');
+        panel.innerHTML =
+          '<header class="patient-chat-header">' +
+            '<div>' +
+              '<h3 class="patient-chat-title">Simulated Patient</h3>' +
+              '<p class="patient-chat-subtitle">Ask questions to practice history-taking. AI-powered, stays in character.</p>' +
+            '</div>' +
+          '</header>' +
+          '<div class="patient-chat-messages" id="patientChatMessages" aria-live="polite"></div>' +
+          '<form class="patient-chat-form" id="patientChatForm">' +
+            '<input type="text" id="patientChatInput" class="patient-chat-input" placeholder="Ask the patient a question\u2026" autocomplete="off" />' +
+            '<button type="submit" class="patient-chat-send" id="patientChatSend">Send</button>' +
+          '</form>';
+        examLayout.appendChild(panel);
+
+        // Wire the form. If Phase 14.19 __spSendPatientMessage is missing,
+        // bail out gracefully — user will see the form but nothing will send.
+        var form = document.getElementById('patientChatForm');
+        if (form) {
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var input = document.getElementById('patientChatInput');
+            if (!input) return;
+            var text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            if (typeof __spSendPatientMessage === 'function') {
+              __spSendPatientMessage(text);
+            } else {
+              console.warn('[Exam] Chat form wired but no send function available. Phase 14.19 module may be missing.');
+            }
+          });
+        }
+      }
+
+      // Render messages for the current station if we have a chat module
+      if (typeof __spGetChatForStation === 'function' && typeof __spRenderChatMessages === 'function') {
+        if (state && state.stations && state.stations[state.currentIndex]) {
+          try {
+            var station = state.stations[state.currentIndex];
+            __spRenderChatMessages(__spGetChatForStation(station._uid), station);
+          } catch (e) {
+            console.warn('[Exam] Chat message render failed:', e.message);
+          }
+        }
+      }
+    }
+
+    // Immediate attempt + poll every 500ms
+    ensureMount();
+    var watcherId = setInterval(ensureMount, 500);
+
+    // Safety: also try when tab becomes visible again
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') ensureMount();
+    });
+
+    console.info('[Exam] Universal chat watcher active (Phase 14.20)');
+  })();
+
+  /* ============================================================
+     Phase 14.21 — Mobile chat drawer + universal mount
+     On <600px the chat is a slide-up sheet. This block:
+       - creates a floating "Chat" button (only visible on mobile via CSS)
+       - creates a backdrop element
+       - toggles the .is-open class on the patient-chat panel
+       - closes on Escape
+     On desktop (>=600px) the FAB is display:none and the chat is
+     always visible inline in the grid.
+     ============================================================ */
+
+  (function __spMobileDrawer() {
+    function ensureFabAndBackdrop() {
+      if (!document.getElementById('chatToggleFab')) {
+        var fab = document.createElement('button');
+        fab.type = 'button';
+        fab.id = 'chatToggleFab';
+        fab.className = 'chat-toggle-fab';
+        fab.setAttribute('aria-controls', 'patientChat');
+        fab.setAttribute('aria-expanded', 'false');
+        fab.innerHTML =
+          '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
+          '</svg>' +
+          '<span>Chat with patient</span>';
+        fab.addEventListener('click', openDrawer);
+        document.body.appendChild(fab);
+      }
+
+      if (!document.getElementById('chatSheetBackdrop')) {
+        var bd = document.createElement('div');
+        bd.id = 'chatSheetBackdrop';
+        bd.className = 'chat-sheet-backdrop';
+        bd.addEventListener('click', closeDrawer);
+        document.body.appendChild(bd);
+      }
+    }
+
+    function openDrawer() {
+      var panel = document.getElementById('patientChat') || document.querySelector('.patient-chat');
+      var fab = document.getElementById('chatToggleFab');
+      var bd = document.getElementById('chatSheetBackdrop');
+      if (!panel) {
+        console.warn('[Exam] openDrawer: patient chat panel not found');
+        return;
+      }
+      panel.classList.add('is-open');
+      if (fab) fab.setAttribute('aria-expanded', 'true');
+      if (bd) bd.classList.add('is-open');
+      var input = document.getElementById('patientChatInput');
+      if (input) setTimeout(function () { input.focus(); }, 100);
+    }
+
+    function closeDrawer() {
+      var panel = document.getElementById('patientChat') || document.querySelector('.patient-chat');
+      var fab = document.getElementById('chatToggleFab');
+      var bd = document.getElementById('chatSheetBackdrop');
+      if (panel) panel.classList.remove('is-open');
+      if (fab) fab.setAttribute('aria-expanded', 'false');
+      if (bd) bd.classList.remove('is-open');
+    }
+
+    function watcher() {
+      var running = document.getElementById('runningScreen');
+      var runningVisible = running && !running.classList.contains('hidden');
+
+      if (runningVisible) {
+        ensureFabAndBackdrop();
+      } else {
+        // If we've left the running screen, close the drawer if it was open
+        closeDrawer();
+      }
+    }
+
+    // On load + poll
+    watcher();
+    setInterval(watcher, 500);
+
+    // Escape closes the drawer
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var panel = document.getElementById('patientChat') || document.querySelector('.patient-chat');
+      if (panel && panel.classList.contains('is-open')) {
+        closeDrawer();
+      }
+    });
+
+    console.info('[Exam] Mobile chat drawer active (Phase 14.21)');
+  })();
+
+  /* ============================================================
+     Phase 14.22 — Synchronous chat mount wrapper
+     Ensures the chat panel is created on every renderStation call
+     — no reliance on polling, no reliance on the Phase 14.19 wrapper.
+     Belt and suspenders: even if the polling watcher path breaks,
+     this guarantees the panel exists when runningScreen is visible.
+     ============================================================ */
+
+  (function __chatForceMount22() {
+    if (typeof renderStation !== 'function') {
+      console.warn('[Exam] Chat force-mount: renderStation not found');
+      return;
+    }
+    if (renderStation.__chatForceMount22) return;
+
+    var __origRender = renderStation;
+
+    function ensurePanel() {
+      var running = document.getElementById('runningScreen');
+      if (!running || running.classList.contains('hidden')) return;
+      var examLayout = running.querySelector('.exam-layout');
+      if (!examLayout) return;
+
+      // Already mounted?
+      if (examLayout.querySelector('.patient-chat')) return;
+
+      // Try the Phase 14.19 ensure function first
+      if (typeof __spEnsureChatPanel === 'function') {
+        try {
+          __spEnsureChatPanel();
+          console.info('[Exam] Chat mounted via __spEnsureChatPanel (Phase 14.22)');
+        } catch (e) {
+          console.warn('[Exam] __spEnsureChatPanel failed:', e.message);
+        }
+      }
+
+      // If still no panel, create one inline here
+      if (!examLayout.querySelector('.patient-chat')) {
+        var panel = document.createElement('section');
+        panel.className = 'patient-chat';
+        panel.id = 'patientChat';
+        panel.setAttribute('aria-label', 'Simulated patient chat');
+        panel.innerHTML =
+          '<header class="patient-chat-header">' +
+            '<div>' +
+              '<h3 class="patient-chat-title">Simulated Patient</h3>' +
+              '<p class="patient-chat-subtitle">Ask questions to practice history-taking. AI-powered, stays in character.</p>' +
+            '</div>' +
+          '</header>' +
+          '<div class="patient-chat-messages" id="patientChatMessages" aria-live="polite"></div>' +
+          '<form class="patient-chat-form" id="patientChatForm">' +
+            '<input type="text" id="patientChatInput" class="patient-chat-input" placeholder="Ask the patient a question\u2026" autocomplete="off" />' +
+            '<button type="submit" class="patient-chat-send" id="patientChatSend">Send</button>' +
+          '</form>';
+        examLayout.appendChild(panel);
+        console.info('[Exam] Chat panel created via fallback (Phase 14.22)');
+
+        // Wire the form
+        var form = document.getElementById('patientChatForm');
+        if (form) {
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var input = document.getElementById('patientChatInput');
+            if (!input) return;
+            var text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            if (typeof __spSendPatientMessage === 'function') {
+              __spSendPatientMessage(text);
+            } else {
+              console.warn('[Exam] No __spSendPatientMessage available — cannot send');
+            }
+          });
+        }
+      }
+
+      // Render messages for current station
+      if (typeof __spGetChatForStation === 'function' && typeof __spRenderChatMessages === 'function') {
+        if (state && state.stations && state.stations[state.currentIndex]) {
+          try {
+            var station = state.stations[state.currentIndex];
+            __spRenderChatMessages(__spGetChatForStation(station._uid), station);
+          } catch (e) {
+            console.warn('[Exam] Chat message render failed:', e.message);
+          }
+        }
+      }
+    }
+
+    renderStation = function () {
+      __origRender.apply(this, arguments);
+      try { ensurePanel(); }
+      catch (e) { console.warn('[Exam] Chat force-mount failed:', e.message); }
+    };
+    renderStation.__chatForceMount22 = true;
+
+    console.info('[Exam] Chat force-mount wrapper installed (Phase 14.22)');
+  })();
+
+  /* ============================================================
+     Phase 14.23 — Layout normalizer
+     - Moves .patient-chat to be a direct child of .exam-layout if it isn't
+     - Removes duplicate .patient-chat panels
+     - Clears any inline styles left over from mobile-sheet experiments
+     Grid areas on desktop/tablet/mobile rely on direct children, so this
+     guarantees the layout works even if earlier code appended the chat
+     to the wrong parent.
+     ============================================================ */
+
+  (function __spNormalizeLayout23() {
+    function normalize() {
+      var running = document.getElementById('runningScreen');
+      if (!running || running.classList.contains('hidden')) return;
+
+      var layout = running.querySelector('.exam-layout');
+      if (!layout) return;
+
+      // Remove duplicate chat panels if any
+      var chats = running.querySelectorAll('.patient-chat');
+      if (chats.length > 1) {
+        for (var i = 1; i < chats.length; i++) {
+          chats[i].remove();
+        }
+      }
+
+      // Ensure chat is a direct child of .exam-layout
+      var chat = running.querySelector('.patient-chat');
+      if (chat && chat.parentElement !== layout) {
+        layout.appendChild(chat);
+      }
+
+      // Ensure answer + station are direct children too (defensive)
+      var answer = layout.querySelector('.answer-panel') || running.querySelector('.answer-panel');
+      if (answer && answer.parentElement !== layout) {
+        layout.appendChild(answer);
+      }
+      var station = layout.querySelector('.station-panel') || running.querySelector('.station-panel');
+      if (station && station.parentElement !== layout) {
+        layout.appendChild(station);
+      }
+
+      // Clear any stale inline positioning from earlier sheet toggles
+      if (chat) {
+        chat.style.position = '';
+        chat.style.transform = '';
+        chat.style.visibility = '';
+        chat.style.pointerEvents = '';
+        chat.style.zIndex = '';
+        chat.style.top = '';
+        chat.style.bottom = '';
+        chat.style.left = '';
+        chat.style.right = '';
+        chat.style.width = '';
+        chat.style.height = '';
+        chat.style.maxHeight = '';
+        chat.classList.remove('is-open');
+      }
+    }
+
+    normalize();
+    setInterval(normalize, 700);
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') normalize();
+    });
+
+    console.info('[Exam] Layout normalizer active (Phase 14.23)');
+  })();
+
+  /* ============================================================
+     Phase 14.24 — Toggle body.is-exam-running
+     Desktop CSS locks the viewport when this class is on the body
+     (only while the running screen is visible). Setup and results
+     screens keep normal page scrolling.
+     ============================================================ */
+
+  (function __spBodyRunningClass24() {
+    function sync() {
+      var r = document.getElementById('runningScreen');
+      var isRunning = !!(r && !r.classList.contains('hidden'));
+      if (isRunning) {
+        document.body.classList.add('is-exam-running');
+      } else {
+        document.body.classList.remove('is-exam-running');
+      }
+    }
+
+    // Instant reaction to screen changes
+    var rs = document.getElementById('runningScreen');
+    if (rs && typeof MutationObserver === 'function') {
+      try {
+        new MutationObserver(sync).observe(rs, { attributes: true, attributeFilter: ['class'] });
+      } catch (_) { /* ignore */ }
+    }
+
+    // Belt and suspenders — poll every 300ms
+    setInterval(sync, 300);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+
+    console.info('[Exam] Body running-class sync active (Phase 14.24)');
+  })();
 })();
+
+
+
+
+
+
 
 
 
