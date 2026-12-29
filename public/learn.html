@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="ClinEx OSCE clinical skills learning centre — OSCE tips, examination technique, communication guides, and safety checklists." />
@@ -10,9 +20,20 @@
   <title>Learning Centre — ClinEx OSCE</title>
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/learn.css" />
+  <link rel="stylesheet" href="/css/dark.css" />
 </head>
 <body>
   <header class="site-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
     <nav class="nav container" aria-label="Main navigation">
       <a href="/" class="brand" aria-label="ClinEx OSCE home">
         <span class="brand-mark" aria-hidden="true">
@@ -78,6 +99,16 @@
 
           <article class="learn-card" data-category="history">
             <header class="learn-card-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
               <span class="learn-tag tag-history">History</span>
               <h2>The Golden Rules of History Taking</h2>
             </header>
@@ -98,6 +129,16 @@
 
           <article class="learn-card" data-category="examination">
             <header class="learn-card-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
               <span class="learn-tag tag-exam">Examination</span>
               <h2>Systems Examination — A Safe Routine</h2>
             </header>
@@ -118,6 +159,16 @@
 
           <article class="learn-card" data-category="communication">
             <header class="learn-card-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
               <span class="learn-tag tag-comm">Communication</span>
               <h2>Breaking Bad News — The SPIKES Model</h2>
             </header>
@@ -143,6 +194,16 @@
 
           <article class="learn-card" data-category="safety">
             <header class="learn-card-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
               <span class="learn-tag tag-safety">Safety</span>
               <h2>Red Flags You Must Never Miss</h2>
             </header>
@@ -162,6 +223,16 @@
 
           <article class="learn-card" data-category="exam-technique">
             <header class="learn-card-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
               <span class="learn-tag tag-technique">Exam Technique</span>
               <h2>Structuring Your Written Answer</h2>
             </header>
@@ -180,6 +251,16 @@
 
           <article class="learn-card" data-category="exam-technique">
             <header class="learn-card-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
               <span class="learn-tag tag-technique">Exam Technique</span>
               <h2>Time Management in a Timed Station</h2>
             </header>
@@ -245,7 +326,9 @@
 
   <script src="/js/learn.js" defer></script>
   <script src="/js/pwa.js" defer></script>
+  <script src="/js/dark.js" defer></script>
 </body>
 </html>
+
 
 

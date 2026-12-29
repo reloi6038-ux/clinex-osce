@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
@@ -10,10 +20,21 @@
   <title>Admin — ClinEx OSCE</title>
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/admin.css" />
+  <link rel="stylesheet" href="/css/dark.css" />
 </head>
 <body class="admin-body">
 
   <header class="admin-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
     <div class="admin-header-inner">
       <a href="/" class="brand brand-compact" aria-label="ClinEx OSCE home">
         <span class="brand-mark" aria-hidden="true">
@@ -147,7 +168,9 @@
 
   <script src="/js/admin.js" defer></script>
   <script src="/js/pwa.js" defer></script>
+  <script src="/js/dark.js" defer></script>
 </body>
 </html>
+
 
 

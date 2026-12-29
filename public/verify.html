@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Verify a ClinEx OSCE certificate — confirm its authenticity via the unique certificate ID." />
@@ -10,10 +20,21 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/verify.css" />
+  <link rel="stylesheet" href="/css/dark.css" />
 </head>
 <body class="verify-body">
 
   <header class="verify-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
     <a href="/" class="brand brand-compact" aria-label="ClinEx OSCE home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" width="30" height="30">
@@ -143,7 +164,9 @@
 
   <script src="/js/verify.js" defer></script>
   <script src="/js/pwa.js" defer></script>
+  <script src="/js/dark.js" defer></script>
 </body>
 </html>
+
 
 

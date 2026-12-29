@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="ClinEx OSCE examination interface — practice stations under timed conditions." />
@@ -11,11 +21,22 @@
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/exam.css" />
   <link rel="stylesheet" href="/css/exam-v2.css" />
+  <link rel="stylesheet" href="/css/dark.css" />
 </head>
 <body class="exam-body">
 
   <!-- ============ Exam Header ============ -->
   <header class="exam-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
     <a href="/" class="brand brand-compact" aria-label="ClinEx OSCE home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" width="30" height="30">
@@ -82,6 +103,16 @@
     <section id="setupScreen" class="exam-screen">
       <div class="exam-container exam-container-narrow">
         <header class="setup-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
           <span class="section-eyebrow">New Examination</span>
           <h1 class="setup-title">Configure Your OSCE</h1>
           <p class="setup-subtitle">
@@ -191,6 +222,16 @@
         <div class="exam-layout">
           <article class="station-panel station-panel-skeleton" aria-hidden="true">
             <header class="station-header station-header-skeleton">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
               <div>
                 <div class="skeleton-line skeleton-line-xs"></div>
                 <div class="skeleton-line skeleton-line-lg"></div>
@@ -262,6 +303,16 @@
         <!-- Station Panel -->
         <article class="station-panel">
           <header class="station-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
             <div class="station-header-main">
               <span class="station-number" id="stationNumber">Station 1 of 3</span>
               <h2 class="station-title" id="stationTitle">Loading…</h2>
@@ -332,6 +383,16 @@
     <section id="resultsScreen" class="exam-screen hidden">
       <div class="exam-container exam-container-narrow">
         <header class="results-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
           <div class="results-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 11l3 3L22 4"/>
@@ -379,6 +440,16 @@
 
         <div class="certificate-section" id="certificateSection" hidden>
           <header class="certificate-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
             <span class="certificate-eyebrow">Certificate</span>
             <h2 class="certificate-title">Download Your Certificate</h2>
             <p class="certificate-subtitle">
@@ -508,6 +579,16 @@
     <div class="modal-backdrop" data-modal-close="reviewModal"></div>
     <div class="modal-panel modal-panel-wide">
       <header class="review-modal-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
         <span class="review-modal-eyebrow" id="reviewModalEyebrow">Station</span>
         <h2 class="modal-title" id="reviewModalTitle">Review Station</h2>
         <span class="review-modal-meta" id="reviewModalMeta"></span>
@@ -531,8 +612,10 @@
       </footer>
     </div>
   </div>
+  <script src="/js/dark.js" defer></script>
 </body>
 </html>
+
 
 
 

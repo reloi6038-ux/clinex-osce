@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="ClinEx OSCE dashboard — your practice history, statistics and progress. All data stays on this device." />
@@ -10,9 +20,20 @@
   <title>Dashboard — ClinEx OSCE</title>
   <link rel="stylesheet" href="/css/styles.css" />
   <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/dark.css" />
 </head>
 <body>
   <header class="site-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
     <nav class="nav container" aria-label="Main navigation">
       <a href="/" class="brand" aria-label="ClinEx OSCE home">
         <span class="brand-mark" aria-hidden="true">
@@ -135,6 +156,16 @@
       <section class="dashboard-section">
         <div class="container">
           <header class="dashboard-section-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
             <h2>Recent Exams</h2>
             <p>Click any exam to see the notes you wrote for each station.</p>
           </header>
@@ -145,6 +176,16 @@
       <section class="dashboard-section dashboard-section-alt">
         <div class="container">
           <header class="dashboard-section-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
             <h2>Practice by Specialty</h2>
             <p>Where you have spent the most time. More practice in fewer areas reinforces a focused study plan.</p>
           </header>
@@ -218,8 +259,10 @@
 
   <script src="/js/dashboard.js" defer></script>
   <script src="/js/pwa.js" defer></script>
+  <script src="/js/dark.js" defer></script>
 </body>
 </html>
+
 
 
 

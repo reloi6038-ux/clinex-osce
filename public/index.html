@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="ClinEx OSCE — open-source, AI-powered OSCE practice for medical students, doctors and nurses. No sign-up, no login." />
@@ -28,9 +38,20 @@
       background-size: auto !important;
     }
   </style>
+  <link rel="stylesheet" href="/css/dark.css" />
 </head>
 <body>
   <header class="site-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
     <nav class="nav container" aria-label="Main navigation">
       <a href="/" class="brand" aria-label="ClinEx OSCE home">
         <span class="brand-mark" aria-hidden="true">
@@ -60,7 +81,7 @@
         <li><a href="#how">How It Works</a></li>
         <li><a href="#faq">FAQ</a></li>
         <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="/verify">Verify</a></li>
       </ul>
 
       <a href="/exam" class="btn btn-primary btn-sm nav-cta">Start Practising</a>
@@ -113,6 +134,16 @@
       <span class="preview-badge">Live preview</span>
       <article class="preview-station">
         <header class="preview-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
           <div class="preview-header-text">
             <span class="preview-station-label">Station 2 of 3</span>
             <h3 class="preview-title">Chest Pain Assessment</h3>
@@ -185,6 +216,16 @@
     <section id="features" class="section">
       <div class="container">
         <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
           <span class="section-eyebrow">Features</span>
           <h2 class="section-title">Built for Serious Clinical Practice</h2>
           <p class="section-subtitle">
@@ -253,6 +294,16 @@
     <section id="audiences" class="section persona-band" aria-label="Who ClinEx OSCE is for">
       <div class="container">
         <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
           <span class="section-eyebrow">Audience</span>
           <h2 class="section-title">Built for Clinicians at Every Stage</h2>
           <p class="section-subtitle">
@@ -316,6 +367,16 @@
     <section id="specialties" class="section section-alt">
       <div class="container">
         <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
           <span class="section-eyebrow">Coverage</span>
           <h2 class="section-title">22 Medical Specialties</h2>
           <p class="section-subtitle">
@@ -354,6 +415,16 @@
     <section id="how" class="section">
       <div class="container">
         <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
           <span class="section-eyebrow">Process</span>
           <h2 class="section-title">How It Works</h2>
           <p class="section-subtitle">
@@ -473,6 +544,16 @@
     <section id="faq" class="section section-alt">
       <div class="container container-narrow">
         <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
           <span class="section-eyebrow">Questions</span>
           <h2 class="section-title">Frequently Asked</h2>
         </header>
@@ -522,7 +603,7 @@
         <p>No account. No payment. A complete OSCE station in under sixty seconds.</p>
         <div class="hero-actions">
           <a href="/exam" class="btn btn-primary btn-lg">Start Practising — Free</a>
-          <a href="https://github.com/" target="_blank" rel="noopener" class="btn btn-outline btn-lg">Star on GitHub</a>
+          <a href="/verify" class="btn btn-outline btn-lg">Verify a Certificate</a>
         </div>
       </div>
     </section>
@@ -554,13 +635,13 @@
       </div>
 
       <div class="footer-col">
-        <h4>Open Source</h4>
-        <ul>
-          <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub Repository</a></li>
-          <li><a href="https://github.com/" target="_blank" rel="noopener">MIT Licence</a></li>
-          <li><a href="https://github.com/" target="_blank" rel="noopener">Contributing</a></li>
-        </ul>
-      </div>
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="/verify">Verify a Certificate</a></li>
+            <li><a href="/learn">Learning Centre</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+          </ul>
+        </div>
 
       <div class="footer-col footer-col-wide">
         <h4>Medical Disclaimer</h4>
@@ -585,6 +666,16 @@
     <div class="demo-backdrop" data-demo-close></div>
     <div class="demo-panel">
       <header class="demo-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
         <div class="demo-header-text">
           <span class="demo-eyebrow">Live Demo</span>
           <h2 class="demo-title" id="demoModalTitle">Generating a station…</h2>
@@ -608,8 +699,11 @@
       </footer>
     </div>
   </div>
+  <script src="/js/dark.js" defer></script>
 </body>
 </html>
+
+
 
 
 
