@@ -1864,3 +1864,149 @@ section.hero {
   .step-visual { transition: none !important; }
   .step-visual:hover { transform: none; }
 }
+
+/* ============================================================
+   Phase 14.16 — Audience / persona strip
+   Dark navy band between Features and Specialties.
+
+   Swap personas for testimonials later:
+   - Replace each <article class="persona-item"> with:
+       <figure class="persona-item testimonial-item">
+         <blockquote class="testimonial-quote">"…"</blockquote>
+         <figcaption class="testimonial-author">— Name, Role</figcaption>
+       </figure>
+   - Add a `.testimonial-item` class with:
+       .testimonial-quote { font-size: 1.02rem; font-style: italic; color: var(--white); }
+       .testimonial-author { font-size: 0.82rem; color: var(--gold-300); margin-top: 8px; }
+   The grid, dividers, and dark background work unchanged.
+   ============================================================ */
+
+.persona-band {
+  background:
+    radial-gradient(800px 400px at 15% 0%, rgba(15, 163, 163, 0.20), transparent 60%),
+    radial-gradient(600px 400px at 90% 100%, rgba(212, 175, 55, 0.16), transparent 60%),
+    linear-gradient(160deg, var(--navy-950) 0%, var(--navy-800) 55%, var(--navy-700) 100%);
+  color: var(--white);
+  padding: 84px 0 92px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Override the light-background section helpers */
+.persona-band .section-title { color: var(--white); }
+.persona-band .section-subtitle { color: var(--gray-100); }
+.persona-band .section-eyebrow { color: var(--gold-400); }
+
+/* 4-column strip on desktop */
+.persona-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-top: 12px;
+}
+
+.persona-item {
+  padding: 8px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+
+/* Vertical divider between items (desktop only) */
+.persona-item + .persona-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+}
+
+.persona-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(15, 163, 163, 0.28), rgba(15, 163, 163, 0.10));
+  border: 1px solid rgba(15, 163, 163, 0.40);
+  color: var(--teal-300);
+  flex-shrink: 0;
+}
+
+.persona-icon svg { width: 24px; height: 24px; }
+
+.persona-item h3 {
+  color: var(--white);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+  min-height: 2.5em; /* normalise 1-line vs 2-line titles on desktop */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.persona-item p {
+  color: var(--gray-100);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 240px;
+}
+
+.persona-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.10);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: var(--gold-300);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* ---------- Tablet: 2×2, no dividers ---------- */
+@media (max-width: 900px) {
+  .persona-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 24px;
+  }
+
+  .persona-item + .persona-item::before {
+    display: none;
+  }
+}
+
+/* ---------- Mobile: 1 column ---------- */
+@media (max-width: 600px) {
+  .persona-band { padding: 56px 0 68px; }
+
+  .persona-row {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .persona-item {
+    padding: 0 8px;
+  }
+
+  .persona-item h3 { min-height: auto; font-size: 0.96rem; }
+  .persona-item p  { font-size: 0.82rem; }
+  .persona-icon    { width: 46px; height: 46px; }
+  .persona-icon svg { width: 22px; height: 22px; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  /* No specific transitions on this section — the global reveal
+     observer already respects reduced motion (fades are fine). */
+}
