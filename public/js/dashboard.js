@@ -167,7 +167,7 @@
     history.forEach((e) => {
       const sp = e.specialty || 'Unknown';
       if (!map.has(sp)) {
-        map.set(sp, { specialty: sp, exams: 0, stations: 0, totalMs: 0, scores: [] });
+        map.set(sp, { specialty: sp, exams: 0, stations: 0, totalMs: 0, scores: [], timeline: [] });
       }
       const entry = map.get(sp);
       entry.exams += 1;
@@ -175,18 +175,26 @@
       entry.totalMs += e.durationMs || 0;
       if (typeof e.overallScore === 'number') {
         entry.scores.push(e.overallScore);
+        entry.timeline.push({ score: e.overallScore, at: e.completedAt || 0 });
       }
     });
     return Array.from(map.values())
-      .map((e) => ({
-        specialty: e.specialty,
-        exams: e.exams,
-        stations: e.stations,
-        totalMs: e.totalMs,
-        avgScore: e.scores.length
-          ? Math.round(e.scores.reduce((s, v) => s + v, 0) / e.scores.length)
-          : null
-      }))
+      .map((e) => {
+        const chronoScores = e.timeline
+          .slice()
+          .sort((a, b) => (a.at || 0) - (b.at || 0))
+          .map((t) => t.score);
+        return {
+          specialty: e.specialty,
+          exams: e.exams,
+          stations: e.stations,
+          totalMs: e.totalMs,
+          avgScore: e.scores.length
+            ? Math.round(e.scores.reduce((s, v) => s + v, 0) / e.scores.length)
+            : null,
+          scoreTimeline: chronoScores
+        };
+      })
       .sort((a, b) => b.exams - a.exams);
   }
 
@@ -345,24 +353,45 @@
       name.className = 'specialty-row-name';
       name.textContent = item.specialty;
 
+      const middle = document.createElement('span');
+      middle.className = 'specialty-row-middle';
+
+      if (item.scoreTimeline && item.scoreTimeline.length >= 2) {
+        const spark = document.createElement('span');
+        spark.className = 'specialty-row-spark';
+        spark.title = 'Score trend: ' + item.scoreTimeline.join(' \u2192 ') + '%';
+        spark.setAttribute('role', 'img');
+        spark.setAttribute('aria-label', 'Score trend: ' + item.scoreTimeline.join(' to ') + ' percent');
+        spark.innerHTML = buildSparkline(item.scoreTimeline);
+        middle.appendChild(spark);
+      }
+
+      if (item.avgScore != null) {
+        const avg = document.createElement('span');
+        avg.className = 'specialty-row-avg';
+        avg.textContent = 'avg ' + item.avgScore + '%';
+        middle.appendChild(avg);
+      }
+
       const count = document.createElement('span');
       count.className = 'specialty-row-count';
-      count.textContent = `${item.exams} exam${item.exams === 1 ? '' : 's'}`;
+      count.textContent = item.exams + ' exam' + (item.exams === 1 ? '' : 's');
 
       main.appendChild(name);
+      if (middle.childNodes.length) main.appendChild(middle);
       main.appendChild(count);
 
       const bar = document.createElement('div');
       bar.className = 'specialty-row-bar';
       const fill = document.createElement('div');
       fill.className = 'specialty-row-bar-fill';
-      fill.style.width = `${(item.exams / maxExams) * 100}%`;
+      fill.style.width = ((item.exams / maxExams) * 100) + '%';
       bar.appendChild(fill);
 
       const stats = document.createElement('div');
       stats.className = 'specialty-row-stats';
       const stationsEl = document.createElement('span');
-      stationsEl.textContent = `${item.stations} station${item.stations === 1 ? '' : 's'}`;
+      stationsEl.textContent = item.stations + ' station' + (item.stations === 1 ? '' : 's');
       const timeEl = document.createElement('span');
       timeEl.textContent = formatDuration(item.totalMs);
       stats.appendChild(stationsEl);
@@ -551,5 +580,52 @@
   } else {
     init();
   }
+
+  /* ============================================================
+     Phase 14.17 — Score trend sparkline
+     Renders a tiny SVG line chart from an array of scores (0-100).
+     Color reflects overall trend: green (up), red (down), gold (flat).
+     ============================================================ */
+
+  function buildSparkline(scores) {
+    if (!scores || scores.length < 2) return '';
+
+    var width = 64;
+    var height = 20;
+    var padding = 3;
+    var innerW = width - padding * 2;
+    var innerH = height - padding * 2;
+    var n = scores.length;
+
+    var points = scores.map(function (score, i) {
+      var x = padding + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW);
+      var normalized = Math.max(0, Math.min(100, score)) / 100;
+      var y = padding + innerH * (1 - normalized);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+
+    var pointsStr = points.join(' ');
+
+    // Trend: compare first to last score
+    var first = scores[0];
+    var last = scores[scores.length - 1];
+    var diff = last - first;
+    var trendClass = 'is-flat';
+    if (diff > 5) trendClass = 'is-up';
+    else if (diff < -5) trendClass = 'is-down';
+
+    // Last point coordinates for the endpoint dot
+    var lastXY = points[points.length - 1].split(',');
+    var lastX = lastXY[0];
+    var lastY = lastXY[1];
+
+    return (
+      '<svg class="sparkline ' + trendClass + '" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="none" aria-hidden="true">' +
+        '<polyline class="sparkline-line" points="' + pointsStr + '" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle class="sparkline-dot" cx="' + lastX + '" cy="' + lastY + '" r="1.5"/>' +
+      '</svg>'
+    );
+  }
 })();
+
 

@@ -561,3 +561,68 @@
   background: var(--danger);
   box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.25);
 }
+
+/* ============================================================
+   Phase 14.17 — Score trend sparkline
+   ============================================================ */
+
+/* Adjust main row to center the SVG vertically */
+.specialty-row-main {
+  align-items: center;
+}
+
+/* Middle group: sparkline + avg text */
+.specialty-row-middle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+/* Sparkline wrapper */
+.specialty-row-spark {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* The SVG itself */
+.sparkline {
+  width: 64px;
+  height: 20px;
+  display: block;
+  overflow: visible;
+}
+
+/* Trend colors — currentColor propagates to line + dot */
+.sparkline.is-up   { color: var(--success, #1f9d6b); }
+.sparkline.is-down { color: var(--danger, #c0392b); }
+.sparkline.is-flat { color: var(--gold-500, #d4af37); }
+
+.sparkline-line {
+  stroke: currentColor;
+}
+.sparkline-dot {
+  fill: currentColor;
+}
+
+/* Fallback avg text (when < 2 scores) */
+.specialty-row-avg {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted, #6b7c93);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  .sparkline { width: 48px; height: 16px; }
+  .specialty-row-middle { gap: 6px; }
+  .specialty-row-avg { font-size: 0.7rem; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  /* No animations — sparkline is static. */
+}
