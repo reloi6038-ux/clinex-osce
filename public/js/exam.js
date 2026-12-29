@@ -1979,7 +1979,99 @@ function updateGradingChip(uid, status, assessment) {
     };
     renderStation.__origProgressRender = true;
   })();
+
+  /* ============================================================
+     Phase 14.15 — "Review station" link + modal
+     Timer keeps running during review. If time-up fires while the
+     modal is open and advances the station, the Continue handler
+     detects the mismatch and just closes without double-advancing.
+     ============================================================ */
+
+  function openReviewModal() {
+    if (!state) return;
+    var station = state.stations[state.currentIndex];
+    if (!station) return;
+
+    var answer = (state.answers[station._uid] || '').trim();
+    var wordCount = answer ? answer.split(/\s+/).filter(Boolean).length : 0;
+    var isLast = state.currentIndex === state.stations.length - 1;
+
+    var modalEl     = document.getElementById('reviewModal');
+    var eyebrow     = document.getElementById('reviewModalEyebrow');
+    var title       = document.getElementById('reviewModalTitle');
+    var meta        = document.getElementById('reviewModalMeta');
+    var scenario    = document.getElementById('reviewModalScenario');
+    var answerEl    = document.getElementById('reviewModalAnswer');
+    var wcEl        = document.getElementById('reviewModalWordcount');
+    var continueBtn = document.getElementById('reviewContinueBtn');
+
+    if (eyebrow)  eyebrow.textContent  = 'Station ' + (state.currentIndex + 1) + ' of ' + state.stations.length;
+    if (title)    title.textContent    = station.title || 'Station';
+    if (meta)     meta.textContent     = station.difficulty || 'Moderate';
+    if (scenario) scenario.textContent = station.scenario || '(no scenario provided)';
+
+    if (answerEl) {
+      if (answer) {
+        answerEl.textContent = answer;
+        answerEl.classList.remove('is-empty');
+      } else {
+        answerEl.textContent = 'You have not written anything for this station yet.';
+        answerEl.classList.add('is-empty');
+      }
+    }
+
+    if (wcEl) {
+      wcEl.textContent = answer
+        ? wordCount + ' word' + (wordCount === 1 ? '' : 's')
+        : '';
+    }
+
+    if (continueBtn) {
+      continueBtn.textContent = isLast ? 'Finish Exam' : 'Next Station';
+    }
+
+    if (modalEl) {
+      modalEl.dataset.openedIndex = String(state.currentIndex);
+      modalEl.hidden = false;
+      var focusTarget = modalEl.querySelector('button');
+      if (focusTarget) { try { focusTarget.focus(); } catch (_) {} }
+    }
+  }
+
+  function bindReviewStation() {
+    var reviewBtn   = document.getElementById('reviewStationBtn');
+    var continueBtn = document.getElementById('reviewContinueBtn');
+
+    if (reviewBtn) {
+      reviewBtn.addEventListener('click', openReviewModal);
+    }
+
+    if (continueBtn) {
+      continueBtn.addEventListener('click', function () {
+        var modalEl = document.getElementById('reviewModal');
+        var openedIndex = modalEl ? parseInt(modalEl.dataset.openedIndex, 10) : -1;
+        if (modalEl) modalEl.hidden = true;
+
+        // Only advance if the station has not already changed (e.g. via time-up)
+        if (state && openedIndex === state.currentIndex && typeof advanceToNextStation === 'function') {
+          advanceToNextStation();
+        }
+      });
+    }
+
+    // Escape closes the review modal (existing dismissal handles only
+    // exitModal / finishModal / timeUpModal)
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        var m = document.getElementById('reviewModal');
+        if (m && !m.hidden) m.hidden = true;
+      }
+    });
+  }
+
+  bindReviewStation();
 })();
+
 
 
 

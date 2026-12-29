@@ -2503,3 +2503,154 @@
     transform: none;
   }
 }
+
+/* ============================================================
+   Phase 14.15 — "Review station" link + review modal
+   ============================================================ */
+
+/* ---------- Review link above the action buttons ---------- */
+.answer-review-hint {
+  text-align: center;
+  padding: 0;
+}
+
+.review-link {
+  background: none;
+  border: none;
+  color: var(--teal-600);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+  padding: 4px 8px;
+  transition: color 150ms ease, text-decoration-thickness 150ms ease;
+}
+.review-link:hover,
+.review-link:focus-visible {
+  color: var(--teal-500);
+  text-decoration-thickness: 2px;
+}
+.review-link:focus-visible {
+  outline: 2px solid var(--gold-400);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Wider modal variant ---------- */
+.modal-panel-wide { max-width: 640px; }
+
+/* ---------- Review modal header ---------- */
+.review-modal-header {
+  padding: 22px 26px 14px;
+  border-bottom: 1px solid var(--gray-100);
+}
+.review-modal-eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-500);
+  margin-bottom: 6px;
+}
+.review-modal-header .modal-title {
+  font-size: 1.35rem;
+  margin: 0 0 6px;
+}
+.review-modal-meta {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a6d1f;
+  background: rgba(212, 175, 55, 0.14);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* ---------- Review modal body ---------- */
+.review-modal-body {
+  padding: 20px 26px;
+  max-height: 50vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.review-modal-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal-600);
+  margin: 0 0 10px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.review-modal-wordcount {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.review-modal-scenario {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.review-modal-answer {
+  background: var(--off-white);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 240px;
+  overflow-y: auto;
+  font-family: var(--font-sans);
+}
+.review-modal-answer.is-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.review-modal-actions {
+  padding: 16px 26px 20px;
+  border-top: 1px solid var(--gray-100);
+  background: var(--off-white);
+  justify-content: flex-end;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  .review-modal-header { padding: 18px 20px 12px; }
+  .review-modal-header .modal-title { font-size: 1.15rem; }
+  .review-modal-body { padding: 16px 20px; max-height: 55vh; gap: 16px; }
+  .review-modal-actions {
+    padding: 14px 20px 16px;
+    flex-direction: column-reverse;
+  }
+  .review-modal-actions .btn { width: 100%; }
+  .review-modal-answer { max-height: 200px; }
+  .modal-panel-wide { max-width: 100%; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .review-link { transition: none !important; }
+}

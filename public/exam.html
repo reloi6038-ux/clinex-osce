@@ -309,6 +309,10 @@
             spellcheck="true"
           ></textarea>
 
+          <div class="answer-review-hint">
+            <button type="button" class="review-link" id="reviewStationBtn">Review this station before moving on</button>
+          </div>
+
           <div class="answer-actions">
             <button class="btn btn-outline-dark" id="prevStationBtn" type="button">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
@@ -498,8 +502,38 @@
 
   <script src="/js/exam.js" defer></script>
   <script src="/js/pwa.js" defer></script>
+  <!-- ============ Review Station Modal ============ -->
+  <div class="modal" id="reviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+    <div class="modal-backdrop" data-modal-close="reviewModal"></div>
+    <div class="modal-panel modal-panel-wide">
+      <header class="review-modal-header">
+        <span class="review-modal-eyebrow" id="reviewModalEyebrow">Station</span>
+        <h2 class="modal-title" id="reviewModalTitle">Review Station</h2>
+        <span class="review-modal-meta" id="reviewModalMeta"></span>
+      </header>
+      <div class="review-modal-body">
+        <section class="review-modal-section">
+          <h3 class="review-modal-section-title">Scenario</h3>
+          <p class="review-modal-scenario" id="reviewModalScenario"></p>
+        </section>
+        <section class="review-modal-section">
+          <h3 class="review-modal-section-title">
+            <span>Your Answer</span>
+            <span class="review-modal-wordcount" id="reviewModalWordcount"></span>
+          </h3>
+          <div class="review-modal-answer" id="reviewModalAnswer"></div>
+        </section>
+      </div>
+      <footer class="modal-actions review-modal-actions">
+        <button type="button" class="btn btn-outline-dark" data-modal-close="reviewModal">Back to Editing</button>
+        <button type="button" class="btn btn-primary" id="reviewContinueBtn">Next Station</button>
+      </footer>
+    </div>
+  </div>
 </body>
 </html>
+
+
 
 
 
