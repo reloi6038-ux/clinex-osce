@@ -13,7 +13,7 @@ async function start() {
     server = app.listen(config.port, () => {
       console.log('');
       console.log('╔══════════════════════════════════════════════════════╗');
-      console.log('║                ClinEx OSCE — Phase 2                 ║');
+      console.log('║                ClinEx OSCE                           ║');
       console.log('╚══════════════════════════════════════════════════════╝');
       console.log(`  Environment : ${config.env}`);
       console.log(`  URL         : http://localhost:${config.port}`);

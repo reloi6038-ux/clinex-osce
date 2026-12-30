@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = 'clinex-osce-' + CACHE_VERSION;
 
 const PRECACHE_URLS = [
@@ -115,3 +115,8 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+
+
+
+

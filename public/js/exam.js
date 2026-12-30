@@ -2696,7 +2696,901 @@ function updateGradingChip(uid, status, assessment) {
 
     console.info('[Exam] Body running-class sync active (Phase 14.24)');
   })();
+
+      /* ============================================================
+     Phase 14.29 — Voice dictation for the answer textarea
+     Uses Web Speech API. No server call, no API key, no deps.
+
+     - Mic button in the answer panel header (auto-inserted)
+     - Live interim + final transcription in the textarea
+     - Inserts at cursor position; autosave fires via input event
+     - Auto-stops on station change / screen change / exam completion
+     - Graceful fallback: button hidden if unsupported
+     ============================================================ */
+
+  (function __voiceDictation29() {
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      console.info('[Exam] Voice dictation not supported in this browser');
+      return;
+    }
+
+    var recognition = null;
+    var isListening = false;
+    var pendingStart = false;
+
+    // Snapshot of textarea state at dictation start
+    var baseBefore = '';
+    var baseAfter = '';
+
+    // Accumulated transcripts
+    var finalTranscript = '';
+    var interimTranscript = '';
+
+    var micBtn = null;
+
+    /* ---------- Message toast ---------- */
+
+    function showVoiceMessage(msg, isError) {
+      var panel = document.querySelector('.answer-panel');
+      if (!panel) return;
+
+      var existing = panel.querySelector('.voice-message');
+      if (!msg) {
+        if (existing) existing.remove();
+        return;
+      }
+
+      if (!existing) {
+        existing = document.createElement('div');
+        existing.className = 'voice-message';
+        existing.setAttribute('role', 'status');
+        existing.setAttribute('aria-live', 'polite');
+        var header = panel.querySelector('.answer-header');
+        if (header) {
+          header.parentNode.insertBefore(existing, header.nextSibling);
+        } else {
+          panel.appendChild(existing);
+        }
+      }
+
+      existing.textContent = msg;
+      existing.classList.toggle('is-error', !!isError);
+    }
+
+    /* ---------- Button state ---------- */
+
+    function updateButtonState() {
+      if (!micBtn) return;
+      micBtn.classList.toggle('is-listening', isListening);
+      micBtn.setAttribute('aria-pressed', String(isListening));
+      micBtn.setAttribute('aria-label',
+        isListening ? 'Stop voice dictation' :
+        pendingStart ? 'Starting voice input…' :
+        'Start voice dictation'
+      );
+      micBtn.title =
+        isListening ? 'Stop dictation' :
+        'Voice dictation (speak to type)';
+    }
+
+    /* ---------- Create + insert button ---------- */
+
+    function createMicButton() {
+      var header = document.querySelector('.answer-header');
+      if (!header) return;
+      if (header.querySelector('.voice-mic-btn')) return;
+
+      micBtn = document.createElement('button');
+      micBtn.type = 'button';
+      micBtn.id = 'voiceMicBtn';
+      micBtn.className = 'voice-mic-btn';
+      micBtn.setAttribute('aria-label', 'Start voice dictation');
+      micBtn.setAttribute('aria-pressed', 'false');
+      micBtn.title = 'Voice dictation (speak to type)';
+      micBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>' +
+          '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' +
+          '<line x1="12" y1="19" x2="12" y2="22"/>' +
+        '</svg>';
+
+      micBtn.addEventListener('click', toggleDictation);
+
+      // Wrap autosave in a right-aligned group so layout stays clean
+      var autosave = header.querySelector('.autosave-indicator');
+      var rightGroup = header.querySelector('.answer-header-right');
+      if (!rightGroup) {
+        rightGroup = document.createElement('div');
+        rightGroup.className = 'answer-header-right';
+        if (autosave) {
+          autosave.parentNode.removeChild(autosave);
+          rightGroup.appendChild(autosave);
+        }
+        header.appendChild(rightGroup);
+      }
+      if (autosave && autosave.parentNode === rightGroup) {
+        rightGroup.insertBefore(micBtn, autosave);
+      } else {
+        rightGroup.appendChild(micBtn);
+      }
+    }
+
+    /* ---------- Toggle ---------- */
+
+    function toggleDictation() {
+      if (isListening) {
+        stopDictation();
+      } else if (!pendingStart) {
+        startDictation();
+      }
+    }
+
+    /* ---------- Start ---------- */
+
+    function startDictation() {
+      var textarea = document.getElementById('answerText');
+      if (!textarea) {
+        showVoiceMessage('Cannot start dictation: textarea not found.', true);
+        return;
+      }
+
+      // Snapshot cursor position and text before/after
+      var cursorPos = (typeof textarea.selectionStart === 'number')
+        ? textarea.selectionStart
+        : textarea.value.length;
+      baseBefore = textarea.value.slice(0, cursorPos);
+      baseAfter = textarea.value.slice(cursorPos);
+
+      finalTranscript = '';
+      interimTranscript = '';
+
+      pendingStart = true;
+      updateButtonState();
+
+      try {
+        recognition = new SpeechRecognition();
+      } catch (e) {
+        pendingStart = false;
+        updateButtonState();
+        showVoiceMessage('Voice unavailable: ' + e.message, true);
+        return;
+      }
+
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = navigator.language || 'en-US';
+
+      recognition.onstart = function () {
+        pendingStart = false;
+        isListening = true;
+        updateButtonState();
+        showVoiceMessage('Listening… speak your findings', false);
+        // Prevent manual edits during dictation to avoid conflicts
+        try { textarea.readOnly = true; } catch (_) {}
+      };
+
+      recognition.onresult = function (event) {
+        interimTranscript = '';
+
+        for (var i = event.resultIndex; i < event.results.length; i++) {
+          var transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+
+        // Rebuild textarea value
+        var newValue = baseBefore + finalTranscript + interimTranscript + baseAfter;
+        textarea.value = newValue;
+
+        // Move cursor to end of dictated text
+        var cursorAt = baseBefore.length + finalTranscript.length + interimTranscript.length;
+        try { textarea.setSelectionRange(cursorAt, cursorAt); } catch (_) {}
+
+        // Trigger autosave via input event (autosave debounces)
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+
+      recognition.onerror = function (event) {
+        pendingStart = false;
+        isListening = false;
+        updateButtonState();
+        try { textarea.readOnly = false; } catch (_) {}
+
+        var err = event.error || 'unknown';
+        var msg;
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          msg = 'Microphone permission denied. Check your browser settings.';
+        } else if (err === 'no-speech') {
+          msg = 'No speech detected. Tap the mic to try again.';
+        } else if (err === 'network') {
+          msg = 'Voice needs an internet connection to work.';
+        } else if (err === 'audio-capture') {
+          msg = 'No microphone found. Check your device.';
+        } else if (err === 'aborted') {
+          return; // user stopped — not an error
+        } else {
+          msg = 'Voice error: ' + err;
+        }
+        showVoiceMessage(msg, true);
+        console.warn('[Voice] Recognition error:', err);
+      };
+
+      recognition.onend = function () {
+        // If user didn't manually stop, restart (continuous listening)
+        if (isListening && recognition) {
+          try {
+            recognition.start();
+          } catch (e) {
+            // Restart failed — stop cleanly
+            stopDictation();
+          }
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        pendingStart = false;
+        isListening = false;
+        updateButtonState();
+        showVoiceMessage('Could not start voice input: ' + e.message, true);
+        console.warn('[Voice] start() threw:', e.message);
+      }
+    }
+
+    /* ---------- Stop ---------- */
+
+    function stopDictation() {
+      isListening = false;
+      pendingStart = false;
+
+      var r = recognition;
+      recognition = null;
+
+      if (r) {
+        // Detach handlers first to prevent onend from restarting
+        try {
+          r.onresult = null;
+          r.onerror = null;
+          r.onend = null;
+          r.onstart = null;
+        } catch (_) {}
+        try { r.stop(); } catch (_) {}
+      }
+
+      var textarea = document.getElementById('answerText');
+      if (textarea) {
+        try { textarea.readOnly = false; } catch (_) {}
+        // Move cursor to end of inserted text
+        if (finalTranscript) {
+          var endPos = baseBefore.length + finalTranscript.length;
+          try { textarea.setSelectionRange(endPos, endPos); } catch (_) {}
+        }
+        // Fire one final input event so autosave syncs the last chunk
+        if (finalTranscript || interimTranscript) {
+          textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+
+      updateButtonState();
+      showVoiceMessage('');
+    }
+
+    /* ---------- Auto-stop on station change / screen change ---------- */
+
+    (function wrapRenderStation() {
+      if (typeof renderStation !== 'function') return;
+      if (renderStation.__voiceGuard29) return;
+      var orig = renderStation;
+      renderStation = function () {
+        if (isListening || pendingStart) {
+          try { stopDictation(); } catch (_) {}
+        }
+        orig.apply(this, arguments);
+      };
+      renderStation.__voiceGuard29 = true;
+    })();
+
+    (function wrapShowScreen() {
+      if (typeof showScreen !== 'function') return;
+      if (showScreen.__voiceGuard29) return;
+      var orig = showScreen;
+      showScreen = function (name) {
+        if (name !== 'running' && (isListening || pendingStart)) {
+          try { stopDictation(); } catch (_) {}
+        }
+        orig.apply(this, arguments);
+      };
+      showScreen.__voiceGuard29 = true;
+    })();
+
+    /* ---------- Init ---------- */
+
+    function init() {
+      createMicButton();
+      console.info('[Exam] Voice dictation ready. Language:', navigator.language || 'en-US');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+
+  /* ============================================================
+     Phase 14.30 — Specialty picker modal with search
+     Replaces the native <select> with a button + searchable modal.
+     The <select> stays in the DOM as the source of truth — all
+     existing code (URL preselect, description binding, validation)
+     continues to work unchanged.
+     ============================================================ */
+
+  (function __specialtyPicker30() {
+    var overlay = null;
+    var modal = null;
+    var searchInput = null;
+    var listWrap = null;
+    var chipsWrap = null;
+    var footer = null;
+    var clearBtn = null;
+    var pickerBtn = null;
+    var selectEl = null;
+
+    var dataCache = null;      // Array of { name, category, description }
+    var dataPromise = null;
+    var activeCategory = 'all';
+    var searchQuery = '';
+    var previousFocus = null;
+
+    /* ---------- Fetch specialties (cached) ---------- */
+
+    function fetchData() {
+      if (dataCache) return Promise.resolve(dataCache);
+      if (dataPromise) return dataPromise;
+
+      dataPromise = fetch('/api/specialties', { headers: { Accept: 'application/json' } })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (body) {
+          if (!body || !body.success || !Array.isArray(body.data)) {
+            throw new Error('Unexpected response');
+          }
+          dataCache = body.data;
+          return dataCache;
+        })
+        .catch(function (err) {
+          console.info('[SpecialtyPicker] Fetch failed, using static options:', err.message);
+          dataPromise = null;
+          return null;
+        });
+
+      return dataPromise;
+    }
+
+    /* ---------- Data access ---------- */
+
+    function items() {
+      if (dataCache) {
+        return dataCache
+          .filter(function (s) { return s && s.name; })
+          .map(function (s) {
+            return {
+              name: s.name,
+              value: s.name,
+              category: s.category || 'Other'
+            };
+          });
+      }
+      // Fallback: read from the select's static options
+      if (!selectEl) return [];
+      var out = [];
+      for (var i = 0; i < selectEl.options.length; i++) {
+        var opt = selectEl.options[i];
+        if (!opt.value) continue;
+        out.push({ name: opt.value, value: opt.value, category: 'Other' });
+      }
+      return out;
+    }
+
+    function categories() {
+      var set = {};
+      items().forEach(function (it) {
+        if (it.category) set[it.category] = true;
+      });
+      return Object.keys(set).sort();
+    }
+
+    /* ---------- Button ---------- */
+
+    function createButton() {
+      if (pickerBtn) return;
+      if (!selectEl) return;
+
+      pickerBtn = document.createElement('button');
+      pickerBtn.type = 'button';
+      pickerBtn.id = 'specialtyPickerBtn';
+      pickerBtn.className = 'specialty-picker-btn is-placeholder';
+      pickerBtn.setAttribute('aria-haspopup', 'dialog');
+      pickerBtn.setAttribute('aria-controls', 'specialtyPickerModal');
+      pickerBtn.innerHTML =
+        '<span class="specialty-picker-value">Select a specialty\u2026</span>' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<polyline points="6 9 12 15 18 9"/>' +
+        '</svg>';
+      pickerBtn.addEventListener('click', openModal);
+
+      // Insert button before select, then visually hide the select
+      selectEl.parentNode.insertBefore(pickerBtn, selectEl);
+      selectEl.classList.add('specialty-picker-hidden-select');
+      selectEl.setAttribute('tabindex', '-1');
+      selectEl.setAttribute('aria-hidden', 'true');
+
+      // Redirect select.focus() -> button.focus() (used by handleStartExam
+      // when validation fails with no specialty selected)
+      selectEl.addEventListener('focus', function () {
+        if (pickerBtn) pickerBtn.focus();
+      });
+
+      // Sync button label whenever the select value changes (URL preselect,
+      // description binding, manual programming)
+      selectEl.addEventListener('change', updateButtonLabel);
+
+      // Point the label at the button for accessibility
+      var label = document.querySelector('label[for="specialtySelect"]');
+      if (label) label.setAttribute('for', 'specialtyPickerBtn');
+
+      updateButtonLabel();
+    }
+
+    function updateButtonLabel() {
+      if (!pickerBtn || !selectEl) return;
+      var val = selectEl.value || '';
+      var valueEl = pickerBtn.querySelector('.specialty-picker-value');
+      if (val) {
+        valueEl.textContent = val;
+        pickerBtn.classList.remove('is-placeholder');
+        pickerBtn.setAttribute('aria-label', 'Change specialty — currently ' + val);
+      } else {
+        valueEl.textContent = 'Select a specialty\u2026';
+        pickerBtn.classList.add('is-placeholder');
+        pickerBtn.setAttribute('aria-label', 'Choose a specialty');
+      }
+    }
+
+    /* ---------- Modal shell ---------- */
+
+    function createModal() {
+      if (overlay) return;
+
+      overlay = document.createElement('div');
+      overlay.className = 'specialty-picker-overlay';
+      overlay.id = 'specialtyPickerModal';
+      overlay.hidden = true;
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'specialtyPickerTitle');
+      overlay.innerHTML =
+        '<div class="specialty-picker-backdrop" data-sp-close></div>' +
+        '<div class="specialty-picker-modal" role="document">' +
+          '<header class="specialty-picker-header">' +
+            '<h2 class="specialty-picker-title" id="specialtyPickerTitle">Choose a Specialty</h2>' +
+            '<button type="button" class="specialty-picker-close" aria-label="Close specialty picker" data-sp-close>' +
+              '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<line x1="18" y1="6" x2="6" y2="18"/>' +
+                '<line x1="6" y1="6" x2="18" y2="18"/>' +
+              '</svg>' +
+            '</button>' +
+          '</header>' +
+          '<div class="specialty-picker-search-wrap">' +
+            '<span class="specialty-picker-search-icon" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<circle cx="11" cy="11" r="8"/>' +
+                '<line x1="21" y1="21" x2="16.65" y2="16.65"/>' +
+              '</svg>' +
+            '</span>' +
+            '<input type="search" class="specialty-picker-search" id="specialtyPickerSearch" placeholder="Search specialties\u2026" autocomplete="off" />' +
+          '</div>' +
+          '<div class="specialty-picker-chips" id="specialtyPickerChips"></div>' +
+          '<div class="specialty-picker-list-wrap">' +
+            '<div class="specialty-picker-list" id="specialtyPickerList"></div>' +
+          '</div>' +
+          '<footer class="specialty-picker-footer">' +
+            '<span id="specialtyPickerCount">22 specialties</span>' +
+            '<button type="button" class="specialty-picker-clear-btn" id="specialtyPickerClear" hidden>Clear selection</button>' +
+          '</footer>' +
+        '</div>';
+
+      document.body.appendChild(overlay);
+
+      modal = overlay.querySelector('.specialty-picker-modal');
+      searchInput = overlay.querySelector('.specialty-picker-search');
+      listWrap = overlay.querySelector('.specialty-picker-list');
+      chipsWrap = overlay.querySelector('.specialty-picker-chips');
+      footer = overlay.querySelector('#specialtyPickerCount');
+      clearBtn = overlay.querySelector('#specialtyPickerClear');
+
+      // Close triggers
+      overlay.addEventListener('click', function (e) {
+        if (e.target.closest('[data-sp-close]')) closeModal();
+      });
+
+      // Escape closes
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && overlay && !overlay.hidden) {
+          closeModal();
+        }
+      });
+
+      // Search input
+      searchInput.addEventListener('input', function () {
+        searchQuery = searchInput.value || '';
+        renderList();
+      });
+
+      // Clear selection
+      clearBtn.addEventListener('click', function () {
+        setSelection('');
+        closeModal();
+      });
+    }
+
+    /* ---------- Open / close ---------- */
+
+    function openModal() {
+      if (!overlay) return;
+      previousFocus = document.activeElement;
+      overlay.hidden = false;
+      searchQuery = '';
+      activeCategory = 'all';
+      if (searchInput) searchInput.value = '';
+
+      // Show loading state until data arrives
+      if (!dataCache) {
+        listWrap.innerHTML = '<div class="specialty-picker-loading">Loading specialties\u2026</div>';
+        chipsWrap.innerHTML = '';
+      }
+
+      fetchData().then(function () {
+        renderChips();
+        renderList();
+      });
+
+      // Focus the search input
+      setTimeout(function () {
+        if (searchInput) try { searchInput.focus(); } catch (_) {}
+      }, 60);
+    }
+
+    function closeModal() {
+      if (!overlay) return;
+      overlay.hidden = true;
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        try { previousFocus.focus(); } catch (_) {}
+      }
+      previousFocus = null;
+    }
+
+    /* ---------- Render chips ---------- */
+
+    function renderChips() {
+      if (!chipsWrap) return;
+      var cats = categories();
+      if (!cats.length) {
+        chipsWrap.innerHTML = '';
+        return;
+      }
+      chipsWrap.innerHTML = '';
+
+      var all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'specialty-picker-chip' + (activeCategory === 'all' ? ' is-active' : '');
+      all.textContent = 'All';
+      all.addEventListener('click', function () {
+        activeCategory = 'all';
+        renderChips();
+        renderList();
+      });
+      chipsWrap.appendChild(all);
+
+      cats.forEach(function (cat) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'specialty-picker-chip' + (activeCategory === cat ? ' is-active' : '');
+        chip.textContent = cat;
+        chip.addEventListener('click', function () {
+          activeCategory = cat;
+          renderChips();
+          renderList();
+        });
+        chipsWrap.appendChild(chip);
+      });
+    }
+
+    /* ---------- Render list ---------- */
+
+    function renderList() {
+      if (!listWrap) return;
+
+      var all = items();
+      var q = searchQuery.trim().toLowerCase();
+      var filtered = all.filter(function (it) {
+        if (activeCategory !== 'all' && it.category !== activeCategory) return false;
+        if (q && it.name.toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+
+      // Update footer count
+      if (footer) {
+        if (filtered.length === all.length) {
+          footer.textContent = all.length + ' specialties';
+        } else {
+          footer.textContent = 'Showing ' + filtered.length + ' of ' + all.length;
+        }
+      }
+
+      // Clear selection button visibility
+      if (clearBtn) {
+        clearBtn.hidden = !(selectEl && selectEl.value);
+      }
+
+      if (!filtered.length) {
+        listWrap.innerHTML = '';
+        var empty = document.createElement('div');
+        empty.className = 'specialty-picker-empty';
+        empty.innerHTML =
+          'No specialties match your search.' +
+          '<br><button type="button" id="spClearSearch">Clear search</button>';
+        listWrap.appendChild(empty);
+        var clearSearch = empty.querySelector('#spClearSearch');
+        if (clearSearch) {
+          clearSearch.addEventListener('click', function () {
+            searchQuery = '';
+            if (searchInput) searchInput.value = '';
+            renderList();
+            if (searchInput) try { searchInput.focus(); } catch (_) {}
+          });
+        }
+        return;
+      }
+
+      listWrap.innerHTML = '';
+      var currentVal = selectEl ? selectEl.value : '';
+
+      filtered.forEach(function (it) {
+        var item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'specialty-picker-item' + (it.value === currentVal ? ' is-selected' : '');
+        item.setAttribute('data-value', it.value);
+
+        var nameEl = document.createElement('span');
+        nameEl.className = 'specialty-picker-item-name';
+        nameEl.textContent = it.name;
+        item.appendChild(nameEl);
+
+        if (it.value === currentVal) {
+          var check = document.createElement('span');
+          check.className = 'specialty-picker-item-check';
+          check.setAttribute('aria-hidden', 'true');
+          check.innerHTML =
+            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+              '<polyline points="20 6 9 17 4 12"/>' +
+            '</svg>';
+          item.appendChild(check);
+        }
+
+        item.addEventListener('click', function () {
+          setSelection(it.value);
+          closeModal();
+        });
+
+        listWrap.appendChild(item);
+
+        // Scroll selected item into view
+        if (it.value === currentVal) {
+          setTimeout(function () {
+            try { item.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+          }, 80);
+        }
+      });
+    }
+
+    /* ---------- Selection ---------- */
+
+    function setSelection(value) {
+      if (!selectEl) return;
+      selectEl.value = value;
+      selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      updateButtonLabel();
+    }
+
+    /* ---------- Init ---------- */
+
+    function init() {
+      selectEl = document.getElementById('specialtySelect');
+      if (!selectEl) {
+        console.info('[SpecialtyPicker] No #specialtySelect found — skipping');
+        return;
+      }
+      createButton();
+      createModal();
+      fetchData();
+      console.info('[SpecialtyPicker] Ready (Phase 14.30)');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+
+  
+  /* ============================================================
+     Phase 14.32 — Swipe left/right between stations (mobile/tablet)
+     - Swipe LEFT  → next station  (same as clicking Next)
+     - Swipe RIGHT → previous station (no-op at station 1)
+     - Ignores: taps on buttons/inputs/textarea/links, chat panel,
+       open modals, specialty picker, multi-touch, slow drags, and
+       vertical scrolls (requires horizontal dominance)
+     - Only active when running screen is visible and viewport ≤ 900px
+     - Auto-scrolls to top after a successful swipe
+     ============================================================ */
+
+  (function __swipeNav32() {
+    var SWIPE_MIN_PX = 60;         // minimum horizontal travel
+    var SWIPE_MAX_DURATION_MS = 700; // ignore slow drags
+    var HORIZ_DOMINANCE = 1.5;     // |dx| must exceed |dy| * this
+
+    var startX = 0;
+    var startY = 0;
+    var startT = 0;
+    var tracking = false;
+
+    /* ---------- Safety cleanup: clear any leftover inline display ---------- */
+    (function cleanupStuckPanels() {
+      ['station-panel', 'answer-panel', 'patient-chat'].forEach(function (cls) {
+        var el = document.querySelector('.' + cls);
+        if (el && el.style.display === 'none') {
+          el.style.removeProperty('display');
+        }
+      });
+      var layout = document.querySelector('.exam-layout');
+      if (layout) {
+        if (layout.classList.contains('is-tab-station') || layout.classList.contains('is-tab-notes')) {
+          layout.classList.remove('is-tab-station', 'is-tab-notes');
+        }
+      }
+    })();
+
+    function isSwipeEnabled() {
+      if (!state || state.status !== 'running') return false;
+      if (!window.matchMedia) return false;
+      if (!window.matchMedia('(max-width: 900px)').matches) return false;
+      var running = document.getElementById('runningScreen');
+      if (!running || running.classList.contains('hidden')) return false;
+      return true;
+    }
+
+    function isInteractiveTarget(target) {
+      if (!target) return false;
+      var el = target;
+      while (el && el !== document.body) {
+        var tag = (el.tagName || '').toUpperCase();
+        if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'BUTTON' ||
+            tag === 'A' || tag === 'SELECT' || tag === 'LABEL') {
+          return true;
+        }
+        if (el.classList) {
+          if (el.classList.contains('patient-chat')) return true;
+          if (el.classList.contains('modal') && !el.hidden) return true;
+          if (el.classList.contains('specialty-picker-overlay') && !el.hidden) return true;
+        }
+        if (el.getAttribute && el.getAttribute('contenteditable') === 'true') return true;
+        el = el.parentElement;
+      }
+      return false;
+    }
+
+    function scrollToTopIfNotModal() {
+      // If a modal opened (finish/time-up), don't scroll the page behind it
+      setTimeout(function () {
+        var anyModal = document.querySelector('.modal:not([hidden])');
+        if (!anyModal) {
+          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) {}
+        }
+      }, 50);
+    }
+
+    function onStart(e) {
+      if (!isSwipeEnabled()) { tracking = false; return; }
+      if (!e.touches || e.touches.length !== 1) { tracking = false; return; }
+      if (isInteractiveTarget(e.target)) { tracking = false; return; }
+      var t = e.touches[0];
+      startX = t.clientX;
+      startY = t.clientY;
+      startT = Date.now();
+      tracking = true;
+    }
+
+    function onEnd(e) {
+      if (!tracking) return;
+      tracking = false;
+      if (!e.changedTouches || !e.changedTouches.length) return;
+
+      var t = e.changedTouches[0];
+      var dx = t.clientX - startX;
+      var dy = t.clientY - startY;
+      var dt = Date.now() - startT;
+
+      if (dt > SWIPE_MAX_DURATION_MS) return;
+
+      var absX = Math.abs(dx);
+      var absY = Math.abs(dy);
+      if (absX < SWIPE_MIN_PX) return;
+      if (absX < absY * HORIZ_DOMINANCE) return;
+
+      var beforeIdx = state ? state.currentIndex : -1;
+
+      if (dx < 0) {
+        // Swipe LEFT → next station
+        if (typeof handleNextClick === 'function') handleNextClick();
+        var afterIdx = state ? state.currentIndex : -1;
+        if (afterIdx !== beforeIdx) {
+          scrollToTopIfNotModal();
+          console.info('[Swipe] Left → station ' + (afterIdx + 1));
+        }
+      } else {
+        // Swipe RIGHT → previous station
+        if (typeof goToPreviousStation === 'function') goToPreviousStation();
+        var afterIdx2 = state ? state.currentIndex : -1;
+        if (afterIdx2 !== beforeIdx) {
+          scrollToTopIfNotModal();
+          console.info('[Swipe] Right → station ' + (afterIdx2 + 1));
+        }
+      }
+    }
+
+    function onCancel() {
+      tracking = false;
+    }
+
+    // passive: true keeps scroll smooth on mobile
+    document.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchend', onEnd, { passive: true });
+    document.addEventListener('touchcancel', onCancel, { passive: true });
+
+    // Debug helper — inspect from console
+    window.__swipeDebug = function () {
+      return {
+        enabled: isSwipeEnabled(),
+        viewport: window.innerWidth,
+        mediaMax900: window.matchMedia ? window.matchMedia('(max-width: 900px)').matches : false,
+        tracking: tracking,
+        lastStartX: startX,
+        lastStartY: startY,
+        swipeMinPx: SWIPE_MIN_PX,
+        horizDominance: HORIZ_DOMINANCE
+      };
+    };
+
+    console.info('[Exam] Swipe navigation active (Phase 14.32)');
+  })();
 })();
+
+
+
+
+
+
+
 
 
 
