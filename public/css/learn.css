@@ -286,3 +286,270 @@
   .learn-practise-btn { transition: none !important; }
   .learn-practise-btn:hover { transform: none; }
 }
+
+/* ============================================================
+   Phase 14.33 — Learn search + review tracking
+   ============================================================ */
+
+/* ---------- Search box ---------- */
+.learn-search-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.learn-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted, #6b7c93);
+  pointer-events: none;
+}
+
+.learn-search-input {
+  width: 100%;
+  padding: 11px 44px 11px 42px;
+  border: 1px solid var(--gray-200, #d5dfeb);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.94rem;
+  background: var(--white, #ffffff);
+  color: var(--text-primary, #0a1f44);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.learn-search-input:focus {
+  outline: none;
+  border-color: var(--teal-500, #0fa3a3);
+  box-shadow: 0 0 0 3px rgba(15, 163, 163, 0.15);
+}
+.learn-search-input::placeholder { color: var(--text-muted, #6b7c93); }
+
+.learn-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #6b7c93);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 150ms ease, color 150ms ease;
+}
+.learn-search-clear:hover {
+  background: var(--gray-100, #e8eef5);
+  color: var(--navy-800, #0a1f44);
+}
+.learn-search-clear:focus-visible {
+  outline: 3px solid var(--gold-400, #e6c766);
+  outline-offset: 2px;
+}
+
+/* ---------- Progress indicator ---------- */
+.learn-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  background: var(--white, #ffffff);
+  border: 1px solid var(--gray-100, #e8eef5);
+  border-radius: var(--r-md, 14px);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(6, 21, 47, 0.06));
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.learn-progress-text {
+  font-size: 0.88rem;
+  color: var(--text-secondary, #3a4a60);
+  flex: 0 0 auto;
+}
+.learn-progress-text strong {
+  color: var(--navy-800, #0a1f44);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-progress-bar {
+  flex: 1 1 200px;
+  height: 8px;
+  background: var(--gray-100, #e8eef5);
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 120px;
+}
+
+.learn-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal-400, #14b8b8), var(--teal-500, #0fa3a3));
+  border-radius: 999px;
+  transition: width 400ms ease;
+}
+
+.learn-progress-reset {
+  flex: 0 0 auto;
+  background: none;
+  border: none;
+  color: var(--text-muted, #6b7c93);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.learn-progress-reset:hover { color: var(--danger, #c0392b); }
+
+/* ---------- Review button on card header ---------- */
+.learn-card-header { position: relative; }
+.learn-card-header h2 { padding-right: 60px; }
+
+.learn-review-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gray-200, #d5dfeb);
+  background: var(--white, #ffffff);
+  color: var(--text-muted, #6b7c93);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+.learn-review-btn:hover {
+  border-color: var(--teal-500, #0fa3a3);
+  color: var(--teal-600, #0d8f8f);
+}
+.learn-review-btn:active { transform: scale(0.94); }
+.learn-review-btn:focus-visible {
+  outline: 3px solid var(--gold-400, #e6c766);
+  outline-offset: 2px;
+}
+.learn-review-btn.is-reviewed {
+  background: var(--teal-500, #0fa3a3);
+  border-color: var(--teal-500, #0fa3a3);
+  color: #ffffff;
+}
+
+/* Reviewed card marker — teal left border (no layout shift) */
+.learn-card.is-reviewed {
+  box-shadow: inset 3px 0 0 var(--teal-500, #0fa3a3), var(--shadow-sm, 0 2px 8px rgba(6, 21, 47, 0.06));
+}
+.learn-card.is-reviewed:hover {
+  box-shadow: inset 3px 0 0 var(--teal-500, #0fa3a3), var(--shadow-md, 0 10px 30px rgba(6, 21, 47, 0.10));
+}
+
+/* ---------- Empty state (search yields 0) ---------- */
+.learn-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted, #6b7c93);
+  font-size: 0.95rem;
+}
+.learn-empty p { margin: 0 0 14px; }
+.learn-empty button {
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--teal-500, #0fa3a3);
+  background: transparent;
+  color: var(--teal-600, #0d8f8f);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.learn-empty button:hover { background: rgba(15, 163, 163, 0.08); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 720px) {
+  /* Non-sticky controls — search + chips stack would cover too much */
+  .learn-controls { position: static; }
+}
+
+@media (max-width: 600px) {
+  .learn-search-input {
+    padding: 10px 40px 10px 38px;
+    font-size: 0.9rem;
+  }
+  .learn-search-icon { left: 12px; }
+  .learn-progress { padding: 12px 14px; gap: 10px; }
+  .learn-progress-bar { flex-basis: 100%; order: 3; }
+  .learn-review-btn { top: 14px; right: 14px; width: 30px; height: 30px; }
+  .learn-card-header h2 { padding-right: 52px; }
+}
+
+/* ---------- Dark mode ---------- */
+html[data-theme="dark"] .learn-search-input {
+  background: var(--dm-recess, #0d1526);
+  border-color: var(--dm-border-2);
+  color: var(--dm-text, #e8eef7);
+}
+html[data-theme="dark"] .learn-search-input::placeholder { color: var(--dm-muted, #8b9cb3); }
+html[data-theme="dark"] .learn-search-icon { color: var(--dm-muted); }
+html[data-theme="dark"] .learn-search-clear { color: var(--dm-muted); }
+html[data-theme="dark"] .learn-search-clear:hover {
+  background: var(--dm-surface-2);
+  color: var(--dm-text);
+}
+
+html[data-theme="dark"] .learn-progress {
+  background: var(--dm-surface, #111a2e);
+  border-color: var(--dm-border);
+}
+html[data-theme="dark"] .learn-progress-text { color: var(--dm-text-2); }
+html[data-theme="dark"] .learn-progress-text strong { color: var(--dm-text); }
+html[data-theme="dark"] .learn-progress-bar { background: var(--dm-track, #1e2c47); }
+html[data-theme="dark"] .learn-progress-reset { color: var(--dm-muted); }
+html[data-theme="dark"] .learn-progress-reset:hover { color: var(--dm-danger); }
+
+html[data-theme="dark"] .learn-review-btn {
+  background: var(--dm-surface-2);
+  border-color: var(--dm-border-2);
+  color: var(--dm-muted);
+}
+html[data-theme="dark"] .learn-review-btn:hover {
+  border-color: var(--dm-teal, #2dd4bf);
+  color: var(--dm-teal-2, #5eead4);
+}
+html[data-theme="dark"] .learn-review-btn.is-reviewed {
+  background: var(--dm-teal, #2dd4bf);
+  border-color: var(--dm-teal, #2dd4bf);
+  color: #06152f;
+}
+
+html[data-theme="dark"] .learn-card.is-reviewed {
+  box-shadow: inset 3px 0 0 var(--dm-teal, #2dd4bf), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .learn-card.is-reviewed:hover {
+  box-shadow: inset 3px 0 0 var(--dm-teal, #2dd4bf), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .learn-empty { color: var(--dm-muted); }
+html[data-theme="dark"] .learn-empty button {
+  border-color: var(--dm-teal, #2dd4bf);
+  color: var(--dm-teal-2, #5eead4);
+}
+html[data-theme="dark"] .learn-empty button:hover { background: rgba(45, 212, 191, 0.08); }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .learn-progress-fill { transition: none !important; }
+  .learn-review-btn { transition: none !important; }
+}
