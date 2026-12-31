@@ -3583,7 +3583,827 @@ function updateGradingChip(uid, status, assessment) {
 
     console.info('[Exam] Swipe navigation active (Phase 14.32)');
   })();
+
+  /* ============================================================
+     Phase 14.34 — Animated patient preview integration
+     - Avatar in chat header (48px) — click to speak last message
+     - Auto-speak toggle — persisted in localStorage
+     - Expression changes from user empathy / patient emotion
+     - "Meet your patient" row for communication stations
+     - Uses Web Speech Synthesis (free, browser-native)
+     ============================================================ */
+
+  (function __patientAvatar34() {
+    var AUTO_SPEAK_KEY = 'clinex_autospeak_v1';
+
+    var autoSpeak = (function () {
+      try { var __v = localStorage.getItem(AUTO_SPEAK_KEY); if (__v === null) return true; return __v === '1'; } catch (e) { return true; }
+    })();
+
+    var chatAvatar = null;
+    var previewAvatar = null;
+    var lastPatientText = '';
+    var lastPatientCount = 0;
+    var chatObserver = null;
+    var currentStationUid = null;
+
+    /* ---------- TTS support ---------- */
+
+    function isSupported() {
+      return typeof window.speechSynthesis !== 'undefined' &&
+             typeof window.SpeechSynthesisUtterance !== 'undefined';
+    }
+
+    function pickVoiceForPatient(patient) {
+      try {
+        var voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        var sex = String(patient && (patient.Sex || patient.sex) || '').toLowerCase();
+        var isFemale = sex.indexOf('f') === 0;
+        var lang = (navigator.language || 'en-US').toLowerCase();
+        var langPrefix = lang.split('-')[0];
+        var best = null;
+        var score = -1;
+        voices.forEach(function (v) {
+          var s = 0;
+          if (v.lang && v.lang.toLowerCase().indexOf(langPrefix) === 0) s += 3;
+          var name = (v.name || '').toLowerCase();
+          if (isFemale && /female|woman|samantha|susan|karen|serena|victoria/.test(name)) s += 2;
+          if (!isFemale && /male|man|daniel|alex|david|mark|george/.test(name)) s += 2;
+          if (v.localService) s += 1;
+          if (s > score) { score = s; best = v; }
+        });
+        return best || voices[0];
+      } catch (e) { return null; }
+    }
+
+    function speak(text, opts) {
+      opts = opts || {};
+      if (!isSupported() || !text) return;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+
+      var utt = new window.SpeechSynthesisUtterance(String(text));
+      utt.rate = opts.rate || 0.95;
+      utt.pitch = opts.pitch || 1;
+
+      var voice = pickVoiceForPatient(opts.patient);
+      if (voice) {
+        utt.voice = voice;
+        utt.lang = voice.lang;
+      } else {
+        utt.lang = navigator.language || 'en-US';
+      }
+
+      var avatarEl = opts.avatarEl || chatAvatar;
+      utt.onstart = function () {
+        if (avatarEl && window.PatientAvatar) window.PatientAvatar.setSpeaking(avatarEl, true);
+      };
+      utt.onend = function () {
+        if (avatarEl && window.PatientAvatar) window.PatientAvatar.setSpeaking(avatarEl, false);
+      };
+      utt.onerror = function () {
+        if (avatarEl && window.PatientAvatar) window.PatientAvatar.setSpeaking(avatarEl, false);
+      };
+
+      try { window.speechSynthesis.speak(utt); } catch (e) {}
+    }
+
+    function stopSpeaking() {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      if (chatAvatar && window.PatientAvatar) window.PatientAvatar.setSpeaking(chatAvatar, false);
+      if (previewAvatar && window.PatientAvatar) window.PatientAvatar.setSpeaking(previewAvatar, false);
+    }
+
+    /* ---------- Expression detection ---------- */
+
+    function detectUserExpression(text) {
+      if (!text) return null;
+      var t = String(text).toLowerCase();
+      if (/\b(sorry|sad to hear|must be (hard|difficult|scary|frightening)|can imagine|how (are you|do you) feel|tell me more|that must be|take your time|worried about|understand)\b/.test(t)) {
+        return 'concerned';
+      }
+      if (/\b(we can help|there (is|are) options|treatment option|good news|congratulat|relieved|reassure|manageable|support|plan|together)\b/.test(t)) {
+        return 'relieved';
+      }
+      return null;
+    }
+
+    function detectPatientExpression(text) {
+      if (!text) return null;
+      var t = String(text).toLowerCase();
+      if (/\b(scared|afraid|worried|frightened|anxious|nervous|upset|sad|depressed|concerned)\b/.test(t)) {
+        return 'concerned';
+      }
+      if (/\b(relieved|thank|grateful|happy|better|reassured|okay|fine)\b/.test(t)) {
+        return 'relieved';
+      }
+      return null;
+    }
+
+    /* ---------- Station helpers ---------- */
+
+    function isRunningScreen() {
+      var running = document.getElementById('runningScreen');
+      return !!(running && !running.classList.contains('hidden'));
+    }
+
+    function getCurrentStation() {
+      if (typeof state !== 'undefined' && state &&
+          state.stations && state.stations[state.currentIndex]) {
+        return state.stations[state.currentIndex];
+      }
+      return null;
+    }
+
+    function getCurrentPatient() {
+      var st = getCurrentStation();
+      return st ? st.patient : null;
+    }
+
+    function isCommunicationStation(station) {
+      if (!station) return false;
+      if (typeof state !== 'undefined' && state &&
+          (state.specialty === 'Communication & Ethics' ||
+           state.specialty === 'Communication and Ethics' ||
+           /communication/i.test(state.specialty || ''))) {
+        return true;
+      }
+      var t = String(station.title || '').toLowerCase();
+      if (/break.*bad news|spikes|consent|capacity|dnacpr|resuscitation|difficult conversation|deliver.*news|discharge|safeguard|end.of.life|palliative|breaking bad news/.test(t)) {
+        return true;
+      }
+      var sc = String(station.scenario || '').toLowerCase();
+      if (/break.*bad news|give.*news|explain.*diagnosis|discuss.*diagnosis|difficult conversation|dnacpr|palliative|end.of.life/.test(sc)) {
+        return true;
+      }
+      return false;
+    }
+
+    /* ---------- Chat avatar mount ---------- */
+
+    function mountChatAvatar() {
+      if (chatAvatar && !document.contains(chatAvatar)) chatAvatar = null;
+      if (chatAvatar) return;
+
+      var chat = document.querySelector('.patient-chat');
+      if (!chat) return;
+      var header = chat.querySelector('.patient-chat-header');
+      if (!header) return;
+      if (!window.PatientAvatar) return;
+
+      // Already mounted by previous run?
+      var existing = header.querySelector('.pa-avatar');
+      if (existing) {
+        chatAvatar = existing;
+        return;
+      }
+
+      var st = getCurrentStation();
+      var patient = st && st.patient;
+      var variant = window.PatientAvatar.pickVariant(patient);
+
+      chatAvatar = window.PatientAvatar.create({
+        size: 48,
+        variant: variant,
+        label: 'Patient avatar — click to hear patient'
+      });
+      chatAvatar.classList.add('chat-avatar');
+      chatAvatar.style.cursor = 'pointer';
+      chatAvatar.setAttribute('tabindex', '0');
+      chatAvatar.setAttribute('role', 'button');
+      chatAvatar.setAttribute('aria-label', 'Hear the patient speak');
+      chatAvatar.title = 'Click to hear the patient';
+
+      chatAvatar.addEventListener('click', speakLastPatient);
+      chatAvatar.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          speakLastPatient();
+        }
+      });
+
+      // Restructure header to accommodate avatar + text + toggle
+      var titleEl = header.querySelector('.patient-chat-title');
+      var subtitleEl = header.querySelector('.patient-chat-subtitle');
+
+      var textWrap = document.createElement('div');
+      textWrap.className = 'patient-chat-header-text';
+      if (titleEl) textWrap.appendChild(titleEl);
+      if (subtitleEl) textWrap.appendChild(subtitleEl);
+
+      header.innerHTML = '';
+      header.appendChild(chatAvatar);
+      header.appendChild(textWrap);
+
+      // Auto-speak toggle
+      var toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'chat-autospeak-btn' + (autoSpeak ? ' is-on' : '');
+      toggleBtn.setAttribute('aria-pressed', String(autoSpeak));
+      toggleBtn.title = autoSpeak ? 'Auto-speak: ON' : 'Auto-speak: OFF';
+      toggleBtn.setAttribute('aria-label', autoSpeak ? 'Turn off auto-speak' : 'Turn on auto-speak');
+      toggleBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>' +
+          '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>' +
+          '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' +
+        '</svg>';
+
+      toggleBtn.addEventListener('click', function () {
+        autoSpeak = !autoSpeak;
+        try { localStorage.setItem(AUTO_SPEAK_KEY, autoSpeak ? '1' : '0'); } catch (e) {}
+        toggleBtn.classList.toggle('is-on', autoSpeak);
+        toggleBtn.setAttribute('aria-pressed', String(autoSpeak));
+        toggleBtn.title = autoSpeak ? 'Auto-speak: ON' : 'Auto-speak: OFF';
+        toggleBtn.setAttribute('aria-label', autoSpeak ? 'Turn off auto-speak' : 'Turn on auto-speak');
+        if (!autoSpeak) stopSpeaking();
+        console.info('[PatientAvatar] Auto-speak:', autoSpeak ? 'ON' : 'OFF');
+      });
+
+      header.appendChild(toggleBtn);
+      header.classList.add('has-avatar');
+    }
+
+    function speakLastPatient() {
+      if (!lastPatientText) {
+        var bubbles = document.querySelectorAll('.patient-chat-msg.is-patient .patient-chat-bubble');
+        if (bubbles.length) {
+          lastPatientText = bubbles[bubbles.length - 1].textContent || '';
+        }
+      }
+      if (!lastPatientText) {
+        if (window.PatientAvatar && chatAvatar) window.PatientAvatar.pulse(chatAvatar);
+        return;
+      }
+      speak(lastPatientText, { avatarEl: chatAvatar, patient: getCurrentPatient() });
+    }
+
+    /* ---------- Watch new chat messages ---------- */
+
+    function setupChatObserver() {
+      var box = document.getElementById('patientChatMessages');
+      if (!box) return;
+      if (chatObserver) {
+        try { chatObserver.disconnect(); } catch (e) {}
+      }
+
+      lastPatientCount = box.querySelectorAll('.patient-chat-msg.is-patient .patient-chat-bubble').length;
+
+      chatObserver = new MutationObserver(function () {
+        if (!chatAvatar) return;
+        var bubbles = box.querySelectorAll('.patient-chat-msg.is-patient .patient-chat-bubble');
+        if (bubbles.length > lastPatientCount) {
+          var newest = bubbles[bubbles.length - 1];
+          var text = newest.textContent || '';
+          lastPatientText = text;
+
+          var pExpr = detectPatientExpression(text);
+          if (pExpr && window.PatientAvatar) {
+            window.PatientAvatar.setExpression(chatAvatar, pExpr);
+          }
+
+          if (window.PatientAvatar) {
+            window.PatientAvatar.pulse(chatAvatar);
+            if (autoSpeak) {
+              speak(text, { avatarEl: chatAvatar, patient: getCurrentPatient() });
+            } else {
+              window.PatientAvatar.setSpeaking(chatAvatar, true);
+              setTimeout(function () {
+                if (chatAvatar) window.PatientAvatar.setSpeaking(chatAvatar, false);
+              }, 900);
+            }
+          }
+        }
+        lastPatientCount = bubbles.length;
+      });
+
+      chatObserver.observe(box, { childList: true, subtree: true });
+    }
+
+    /* ---------- Watch user input for expression ---------- */
+
+    function setupUserMessageWatcher() {
+      var form = document.getElementById('patientChatForm');
+      if (!form) return;
+      if (form.__paWatcher) return;
+      form.__paWatcher = true;
+
+      form.addEventListener('submit', function () {
+        var input = document.getElementById('patientChatInput');
+        var text = input ? input.value : '';
+        if (text && chatAvatar && window.PatientAvatar) {
+          var expr = detectUserExpression(text);
+          if (expr) {
+            window.PatientAvatar.setExpression(chatAvatar, expr);
+          }
+        }
+      }, true);
+    }
+
+    /* ---------- Communication station preview row ---------- */
+
+    function mountPreviewRow() {
+      if (previewAvatar && !document.contains(previewAvatar)) previewAvatar = null;
+      var station = getCurrentStation();
+      if (!station) return;
+      if (!isCommunicationStation(station)) return;
+      if (!window.PatientAvatar) return;
+
+      var body = document.querySelector('.station-body');
+      if (!body) return;
+      if (body.querySelector('.patient-preview-row')) {
+        if (!previewAvatar) {
+          var ex = body.querySelector('.patient-preview-row .pa-avatar');
+          if (ex) previewAvatar = ex;
+        }
+        return;
+      }
+
+      var patient = station.patient || {};
+      var variant = window.PatientAvatar.pickVariant(patient);
+
+      previewAvatar = window.PatientAvatar.create({
+        size: 80,
+        variant: variant,
+        label: 'Patient preview'
+      });
+
+      var row = document.createElement('div');
+      row.className = 'patient-preview-row';
+
+      var avatarWrap = document.createElement('div');
+      avatarWrap.className = 'patient-preview-avatar';
+      avatarWrap.appendChild(previewAvatar);
+
+      var name = patient.Name || patient.name || 'the patient';
+      var age = patient.Age || patient.age || '';
+      var sex = patient.Sex || patient.sex || '';
+      var parts = [name];
+      if (age) parts.push(String(age));
+      if (sex) parts.push(String(sex));
+
+      var info = document.createElement('div');
+      info.className = 'patient-preview-info';
+
+      var labelEl = document.createElement('span');
+      labelEl.className = 'patient-preview-label';
+      labelEl.textContent = 'Meet your patient';
+
+      var nameEl = document.createElement('span');
+      nameEl.className = 'patient-preview-name';
+      nameEl.textContent = parts.join(' \u00B7 ');
+
+      var complaint = patient['Presenting Complaint'] || patient.presentingComplaint || '';
+      var complaintEl = document.createElement('span');
+      complaintEl.className = 'patient-preview-complaint';
+      complaintEl.textContent = complaint;
+
+      info.appendChild(labelEl);
+      info.appendChild(nameEl);
+      if (complaint) info.appendChild(complaintEl);
+
+      var playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'patient-preview-play';
+      playBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">' +
+          '<polygon points="5 3 19 12 5 21 5 3"/>' +
+        '</svg>' +
+        '<span>Hear intro</span>';
+
+      playBtn.addEventListener('click', function () {
+        var intro = 'Hi, I\'m ' + name + '.';
+        if (age) intro += ' I\'m ' + age + ' years old.';
+        if (complaint) intro += ' I\'m here because ' + complaint + '.';
+        speak(intro, { avatarEl: previewAvatar, patient: patient });
+      });
+
+      row.appendChild(avatarWrap);
+      row.appendChild(info);
+      row.appendChild(playBtn);
+
+      body.insertBefore(row, body.firstChild);
+    }
+
+    /* ---------- Station-change cleanup ---------- */
+
+    function resetOnStationChange() {
+      var st = getCurrentStation();
+      var uid = st ? st._uid : null;
+      if (uid === currentStationUid) return;
+      currentStationUid = uid;
+
+      stopSpeaking();
+
+      if (chatAvatar && window.PatientAvatar) {
+        window.PatientAvatar.setExpression(chatAvatar, 'neutral');
+      }
+
+      lastPatientText = '';
+      lastPatientCount = 0;
+
+      var oldRow = document.querySelector('.patient-preview-row');
+      if (oldRow) oldRow.remove();
+      previewAvatar = null;
+
+      if (chatObserver) {
+        try { chatObserver.disconnect(); } catch (e) {}
+        chatObserver = null;
+      }
+    }
+
+    /* ---------- Orchestrator ---------- */
+
+    function tryMountAll() {
+      if (!isRunningScreen()) return;
+
+      resetOnStationChange();
+      mountChatAvatar();
+      setupChatObserver();
+      setupUserMessageWatcher();
+      mountPreviewRow();
+    }
+
+    function init() {
+      if (!window.PatientAvatar) {
+        console.warn('[PatientAvatar] Module not loaded yet — polling until patient-avatar.js loads');
+      }
+      tryMountAll();
+      setInterval(function () {
+        if (window.PatientAvatar) tryMountAll();
+      }, 500);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') tryMountAll();
+      });
+      console.info('[PatientAvatar] Avatar integration active (Phase 14.34)');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+
+  /* ============================================================
+     Phase 14.34b — Avatar failsafe (self-contained)
+     Mounts a minimal SVG avatar in the chat header WITHOUT depending
+     on patient-avatar.js, patient-avatar.css, or __patientAvatar34.
+     - All styles inline so it works even if CSS is missing
+     - Click avatar → speaks last patient message (Web Speech)
+     - Auto-speak toggle — persisted in localStorage
+     - Skips mount if an avatar already exists (main module wins)
+     ============================================================ */
+
+  (function __avatarFailsafe() {
+    var STORAGE_KEY = 'clinex_autospeak_v1';
+
+    function autoSpeakOn() {
+      try { var __v = localStorage.getItem(STORAGE_KEY); if (__v === null) return true; return __v === '1'; } catch (e) { return true; }
+    }
+
+    function setAutoSpeak(v) {
+      try { localStorage.setItem(STORAGE_KEY, v ? '1' : '0'); } catch (e) {}
+    }
+
+    function isRunning() {
+      var r = document.getElementById('runningScreen');
+      return !!(r && !r.classList.contains('hidden'));
+    }
+
+    function buildAvatar() {
+      var wrap = document.createElement('div');
+      wrap.className = 'pa-avatar expression-neutral chat-avatar';
+      wrap.dataset.fallback = '1';
+
+      // Inline styles so it's visible even if patient-avatar.css didn't load
+      wrap.style.width = '48px';
+      wrap.style.height = '48px';
+      wrap.style.borderRadius = '50%';
+      wrap.style.overflow = 'hidden';
+      wrap.style.background = '#0a1f44';
+      wrap.style.boxShadow = '0 4px 12px rgba(6,21,47,0.18), 0 0 0 2px rgba(15,163,163,0.35)';
+      wrap.style.flexShrink = '0';
+      wrap.style.cursor = 'pointer';
+      wrap.style.display = 'inline-flex';
+      wrap.style.alignItems = 'center';
+      wrap.style.justifyContent = 'center';
+      wrap.style.position = 'relative';
+
+      wrap.setAttribute('role', 'button');
+      wrap.setAttribute('tabindex', '0');
+      wrap.setAttribute('aria-label', 'Hear the patient speak');
+      wrap.title = 'Click to hear the patient';
+
+      wrap.innerHTML =
+        '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width:100%;height:100%;display:block">' +
+          '<circle cx="50" cy="50" r="50" fill="#0a1f44"/>' +
+          '<path d="M18 92 Q30 78 50 76 Q70 78 82 92 L82 100 L18 100 Z" fill="#0a1f44"/>' +
+          '<path d="M40 78 L50 88 L60 78" fill="none" stroke="#14b8b8" stroke-width="2" stroke-linecap="round"/>' +
+          '<ellipse cx="50" cy="48" rx="26" ry="30" fill="#e8b790"/>' +
+          '<path d="M24 42 Q24 16 50 16 Q76 16 76 42 Q76 34 68 30 Q58 24 50 26 Q42 24 32 30 Q24 34 24 42 Z" fill="#2a1f1a"/>' +
+          '<circle cx="40" cy="46" r="3" fill="#0a1f44"/>' +
+          '<circle cx="60" cy="46" r="3" fill="#0a1f44"/>' +
+          '<path d="M34 37 Q40 35 44 37" fill="none" stroke="#2a1f1a" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M56 37 Q60 35 66 37" fill="none" stroke="#2a1f1a" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M49 50 Q50 56 52 56" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1.2" stroke-linecap="round"/>' +
+          '<path d="M43 63 Q50 66 57 63" fill="none" stroke="#2a1f1a" stroke-width="2" stroke-linecap="round"/>' +
+        '</svg>';
+
+      wrap.addEventListener('click', function () { speakLast(); });
+      wrap.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          speakLast();
+        }
+      });
+
+      return wrap;
+    }
+
+    function pickVoice() {
+      try {
+        var voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        var lang = (navigator.language || 'en-US').toLowerCase().split('-')[0];
+        for (var i = 0; i < voices.length; i++) {
+          if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(lang) === 0) return voices[i];
+        }
+        return voices[0];
+      } catch (e) { return null; }
+    }
+
+    function speakText(text) {
+      if (!text) return;
+      if (typeof window.speechSynthesis === 'undefined' ||
+          typeof window.SpeechSynthesisUtterance === 'undefined') {
+        console.info('[AvatarFailsafe] TTS not supported in this browser');
+        return;
+      }
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      var utt = new window.SpeechSynthesisUtterance(String(text));
+      utt.rate = 0.95;
+      var v = pickVoice();
+      if (v) { utt.voice = v; utt.lang = v.lang; }
+      else { utt.lang = navigator.language || 'en-US'; }
+      try { window.speechSynthesis.speak(utt); } catch (e) {}
+    }
+
+    function speakLast() {
+      var bubbles = document.querySelectorAll('.patient-chat-msg.is-patient .patient-chat-bubble');
+      if (!bubbles.length) {
+        console.info('[AvatarFailsafe] No patient message yet — ask a question first');
+        return;
+      }
+      var text = bubbles[bubbles.length - 1].textContent || '';
+      speakText(text);
+    }
+
+    function mountToggle(header) {
+      if (header.querySelector('.chat-autospeak-btn')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chat-autospeak-btn' + (autoSpeakOn() ? ' is-on' : '');
+      btn.setAttribute('aria-pressed', String(autoSpeakOn()));
+      btn.setAttribute('aria-label', autoSpeakOn() ? 'Turn off auto-speak' : 'Turn on auto-speak');
+      btn.title = autoSpeakOn() ? 'Auto-speak: ON' : 'Auto-speak: OFF';
+
+      // Inline styles as fallback
+      btn.style.width = '34px';
+      btn.style.height = '34px';
+      btn.style.borderRadius = '50%';
+      btn.style.border = '1px solid ' + (autoSpeakOn() ? '#0fa3a3' : '#d5dfeb');
+      btn.style.background = autoSpeakOn() ? '#0fa3a3' : '#ffffff';
+      btn.style.color = autoSpeakOn() ? '#ffffff' : '#6b7c93';
+      btn.style.cursor = 'pointer';
+      btn.style.display = 'inline-flex';
+      btn.style.alignItems = 'center';
+      btn.style.justifyContent = 'center';
+      btn.style.padding = '0';
+      btn.style.flexShrink = '0';
+
+      btn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>' +
+          '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>' +
+          '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' +
+        '</svg>';
+
+      btn.addEventListener('click', function () {
+        var next = !autoSpeakOn();
+        setAutoSpeak(next);
+        btn.classList.toggle('is-on', next);
+        btn.setAttribute('aria-pressed', String(next));
+        btn.setAttribute('aria-label', next ? 'Turn off auto-speak' : 'Turn on auto-speak');
+        btn.title = next ? 'Auto-speak: ON' : 'Auto-speak: OFF';
+        btn.style.background = next ? '#0fa3a3' : '#ffffff';
+        btn.style.color = next ? '#ffffff' : '#6b7c93';
+        btn.style.borderColor = next ? '#0fa3a3' : '#d5dfeb';
+        if (!next) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        console.info('[AvatarFailsafe] Auto-speak:', next ? 'ON' : 'OFF');
+      });
+
+      header.appendChild(btn);
+    }
+
+    function setupAutoSpeakObserver() {
+      var box = document.getElementById('patientChatMessages');
+      if (!box) return;
+      if (box.__failsafeObserver) return;
+      box.__failsafeObserver = true;
+
+      var lastCount = box.querySelectorAll('.patient-chat-msg.is-patient .patient-chat-bubble').length;
+
+      var obs = new MutationObserver(function () {
+        var bubbles = box.querySelectorAll('.patient-chat-msg.is-patient .patient-chat-bubble');
+        if (bubbles.length > lastCount) {
+          var text = (bubbles[bubbles.length - 1].textContent || '');
+          if (autoSpeakOn()) {
+            speakText(text);
+          }
+        }
+        lastCount = bubbles.length;
+      });
+
+      obs.observe(box, { childList: true, subtree: true });
+    }
+
+    function tryMount() {
+      if (!isRunning()) return;
+      var header = document.querySelector('.patient-chat-header');
+      if (!header) return;
+
+      // Main module may have already mounted a full avatar — adopt it
+      if (header.querySelector('.pa-avatar')) {
+        if (!header.querySelector('.chat-autospeak-btn')) {
+          mountToggle(header);
+        }
+        setupAutoSpeakObserver();
+        return;
+      }
+
+      // Mount our inline avatar
+      var avatar = buildAvatar();
+
+      // Restructure header — wrap title + subtitle
+      var titleEl = header.querySelector('.patient-chat-title');
+      var subtitleEl = header.querySelector('.patient-chat-subtitle');
+      if (titleEl && !header.querySelector('.patient-chat-header-text')) {
+        var textWrap = document.createElement('div');
+        textWrap.className = 'patient-chat-header-text';
+        textWrap.style.flex = '1 1 auto';
+        textWrap.style.minWidth = '0';
+        if (titleEl) textWrap.appendChild(titleEl);
+        if (subtitleEl) textWrap.appendChild(subtitleEl);
+        header.appendChild(textWrap);
+      }
+
+      header.insertBefore(avatar, header.firstChild);
+      header.classList.add('has-avatar');
+
+      // Ensure flex layout even without CSS
+      header.style.display = 'flex';
+      header.style.alignItems = 'center';
+      header.style.gap = '12px';
+
+      mountToggle(header);
+      setupAutoSpeakObserver();
+
+      console.info('[AvatarFailsafe] Inline avatar mounted (Phase 14.34b)');
+    }
+
+    function debug() {
+      var header = document.querySelector('.patient-chat-header');
+      var avatar = header && header.querySelector('.pa-avatar');
+      return {
+        installed: true,
+        paModule: !!window.PatientAvatar,
+        headerExists: !!header,
+        avatarExists: !!avatar,
+        avatarIsFallback: avatar ? avatar.dataset.fallback === '1' : false,
+        avatarSize: avatar ? avatar.getBoundingClientRect().width + 'x' + avatar.getBoundingClientRect().height : 'none',
+        toggleExists: !!(header && header.querySelector('.chat-autospeak-btn')),
+        autoSpeak: localStorage.getItem(STORAGE_KEY),
+        runningVisible: isRunning()
+      };
+    }
+    window.__avatarDebug = debug;
+
+    tryMount();
+    setInterval(tryMount, 500);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') tryMount();
+    });
+
+    console.info('[AvatarFailsafe] Installed (Phase 14.34b)');
+  })();
+
+  /* ============================================================
+     Phase 14.34c — AutoSpeak Manager
+     - Global setter: window.__setAutoSpeak(true|false)
+     - Primes browser TTS on the first user gesture (needed on iOS)
+     - Dispatches + listens for clinex:autospeak event so both
+       toggle buttons stay in sync
+     - Reads fresh localStorage each time
+     ============================================================ */
+
+  (function __autoSpeakManager() {
+    var KEY = 'clinex_autospeak_v1';
+
+    /* ---------- TTS prime on first gesture ---------- */
+
+    var primed = false;
+    function primeTTS() {
+      if (primed) return;
+      primed = true;
+      try {
+        if (typeof window.speechSynthesis !== 'undefined' &&
+            typeof window.SpeechSynthesisUtterance !== 'undefined') {
+          var u = new window.SpeechSynthesisUtterance(' ');
+          u.volume = 0;
+          window.speechSynthesis.speak(u);
+          console.info('[AutoSpeak] TTS primed via user gesture');
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('click', primeTTS, { once: true, capture: true });
+    document.addEventListener('keydown', primeTTS, { once: true, capture: true });
+    document.addEventListener('touchstart', primeTTS, { once: true, capture: true });
+
+    /* ---------- Fresh localStorage read (default ON) ---------- */
+
+    function currentOn() {
+      try {
+        var v = localStorage.getItem(KEY);
+        if (v === null) return true;
+        return v === '1';
+      } catch (e) { return true; }
+    }
+
+    /* ---------- Global setter ---------- */
+
+    window.__setAutoSpeak = function (on) {
+      var isOn = !!on;
+      try { localStorage.setItem(KEY, isOn ? '1' : '0'); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('clinex:autospeak', { detail: { on: isOn } }));
+      if (!isOn) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      console.info('[AutoSpeak] Set to:', isOn ? 'ON' : 'OFF');
+      return isOn;
+    };
+
+    window.__getAutoSpeak = function () {
+      return currentOn();
+    };
+
+    /* ---------- Sync toggles after any toggle click ---------- */
+
+    document.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest) return;
+      if (!e.target.closest('.chat-autospeak-btn')) return;
+      // Defer — the module's own click handler updates localStorage first
+      setTimeout(function () {
+        var isOn = currentOn();
+        window.dispatchEvent(new CustomEvent('clinex:autospeak', { detail: { on: isOn } }));
+      }, 60);
+    }, false);
+
+    /* ---------- Update every toggle when the event fires ---------- */
+
+    window.addEventListener('clinex:autospeak', function (e) {
+      var isOn = !!(e.detail && e.detail.on);
+      var btns = document.querySelectorAll('.chat-autospeak-btn');
+      btns.forEach(function (btn) {
+        btn.classList.toggle('is-on', isOn);
+        btn.setAttribute('aria-pressed', String(isOn));
+        btn.setAttribute('aria-label', isOn ? 'Turn off auto-speak' : 'Turn on auto-speak');
+        btn.title = isOn ? 'Auto-speak: ON' : 'Auto-speak: OFF';
+        if (btn.style) {
+          btn.style.background = isOn ? '#0fa3a3' : '#ffffff';
+          btn.style.color = isOn ? '#ffffff' : '#6b7c93';
+          btn.style.borderColor = isOn ? '#0fa3a3' : '#d5dfeb';
+        }
+      });
+    });
+
+    /* ---------- Console reminder ---------- */
+
+    var stateMsg = currentOn() ? 'ON' : 'OFF';
+    console.info('[AutoSpeak] Manager active. Default: ON. Current:', stateMsg);
+    console.info('[AutoSpeak] Force on/off: window.__setAutoSpeak(true|false)');
+    if (!currentOn()) {
+      console.info('[AutoSpeak] Currently OFF because localStorage has "0". Run window.__setAutoSpeak(true) or click the speaker toggle to turn it on.');
+    }
+  })();
 })();
+
+
+
+
+
 
 
 
