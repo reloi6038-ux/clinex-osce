@@ -4398,7 +4398,111 @@ function updateGradingChip(uid, status, assessment) {
       console.info('[AutoSpeak] Currently OFF because localStorage has "0". Run window.__setAutoSpeak(true) or click the speaker toggle to turn it on.');
     }
   })();
+
+  /* ============================================================
+     Phase 14.35 — Frontend gesture stripper for patient replies
+     Runs on: display insert · TTS speak · auto-speak trigger
+     Keeps only the words the patient actually says.
+     ============================================================ */
+
+  (function __stripPatientText35() {
+    function stripStageDirections(input) {
+      if (typeof input !== 'string') return '';
+      var s = input;
+
+      // Parenthetical: (smiling), (I laugh), (quietly)
+      s = s.replace(/\([^)]{1,120}\)/g, ' ');
+
+      // Bracketed: [nods], [sighs], [takes a deep breath]
+      s = s.replace(/\[[^\]]{1,120}\]/g, ' ');
+
+      // Asterisk actions: *frowns*, *leans forward*
+      s = s.replace(/\*[^*]{1,80}\*/g, ' ');
+
+      // Scripted prefixes: "Patient:", "James:", "The patient:"
+      s = s.replace(/^\s*(?:Patient|P|The patient|[A-Z][a-zA-Z]{2,20})\s*:\s*/gm, '');
+
+      // Double-asterisk bold (keep content)
+      s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+
+      // Outer quotes
+      s = s.replace(/^\s*["'\u201c\u2018]+|["'\u201d\u2019]+\s*$/g, '');
+
+      // Collapse whitespace
+      s = s.replace(/\s+/g, ' ').trim();
+
+      return s;
+    }
+
+    window.__stripPatientText = stripStageDirections;
+
+    /* ---------- Patch existing DOM replies on load ---------- */
+
+    function cleanExistingBubbles() {
+      var bubbles = document.querySelectorAll('.patient-chat-msg.is-patient .patient-chat-bubble');
+      bubbles.forEach(function (b) {
+        var original = b.textContent || '';
+        var cleaned = stripStageDirections(original);
+        if (cleaned && cleaned !== original) {
+          b.textContent = cleaned;
+          b.dataset.cleaned = '1';
+        }
+      });
+    }
+
+    /* ---------- Watch for new patient bubbles ---------- */
+
+    function startObserver() {
+      var box = document.getElementById('patientChatMessages');
+      if (!box) return;
+      if (box.__stripObserver35) return;
+      box.__stripObserver35 = true;
+
+      var obs = new MutationObserver(function () {
+        cleanExistingBubbles();
+      });
+
+      obs.observe(box, { childList: true, subtree: true });
+      cleanExistingBubbles();
+    }
+
+    /* ---------- Also strip before TTS speaks (belt and suspenders) ---------- */
+
+    function patchSpeechSynthesis() {
+      if (typeof window.SpeechSynthesisUtterance === 'undefined') return;
+      if (window.SpeechSynthesisUtterance.__stripPatched) return;
+      var Orig = window.SpeechSynthesisUtterance;
+      var Wrapped = function (text) {
+        var cleaned = stripStageDirections(String(text || ''));
+        return new Orig(cleaned);
+      };
+      // Preserve prototype methods by delegating to Orig
+      Wrapped.prototype = Orig.prototype;
+      try { window.SpeechSynthesisUtterance = Wrapped; } catch (e) {}
+      window.SpeechSynthesisUtterance.__stripPatched = true;
+    }
+
+    /* ---------- Init ---------- */
+
+    function init() {
+      cleanExistingBubbles();
+      startObserver();
+      patchSpeechSynthesis();
+      setInterval(function () {
+        cleanExistingBubbles();
+        startObserver();
+      }, 1200);
+      console.info('[Exam] Patient reply stripper active (Phase 14.35)');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
 })();
+
 
 
 

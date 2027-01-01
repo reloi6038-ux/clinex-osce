@@ -33,13 +33,13 @@ function buildSystemInstruction(station) {
   const meds = patient.Medications || patient.medications || '';
 
   const patientBlock = [
-    `- Name: ${patientName}`,
-    `- Age: ${patientAge}`,
-    patientSex ? `- Sex: ${patientSex}` : '',
-    patientOccupation ? `- Occupation: ${patientOccupation}` : '',
-    presenting ? `- Presenting complaint: ${presenting}` : '',
-    medicalHistory ? `- Medical history: ${medicalHistory}` : '',
-    meds ? `- Medications: ${meds}` : ''
+    '- Name: ' + patientName,
+    '- Age: ' + patientAge,
+    patientSex ? '- Sex: ' + patientSex : '',
+    patientOccupation ? '- Occupation: ' + patientOccupation : '',
+    presenting ? '- Presenting complaint: ' + presenting : '',
+    medicalHistory ? '- Medical history: ' + medicalHistory : '',
+    meds ? '- Medications: ' + meds : ''
   ].filter(Boolean).join('\n');
 
   return [
@@ -56,14 +56,40 @@ function buildSystemInstruction(station) {
     '- Keep each response concise — under 80 words',
     '- Do NOT reveal the diagnosis, use medical jargon, or give clinical opinions',
     '- If asked about something not in your history, improvise plausibly consistent with the scenario',
-    '- Show realistic emotions (worry, discomfort, confusion) when context warrants',
+    '- Show realistic emotions (worry, discomfort, confusion) when context warrants — express them through your WORD CHOICE, not through gesture descriptions',
     '- Never break character or mention you are an AI',
     '- Do not ask the candidate questions unless it feels natural for the patient to do so',
     '- If asked something unsafe or inappropriate, respond as the patient would (confused, uncomfortable)',
-    '- If the candidate asks for a diagnosis or medical advice, deflect naturally: "I don\'t know, that\'s why I\'m here."'
+    '- If the candidate asks for a diagnosis or medical advice, deflect naturally: "I don\'t know, that\'s why I\'m here."',
+    '',
+    'OUTPUT FORMAT — CRITICAL:',
+    '- Return ONLY the words the patient would say out loud. Nothing else.',
+    '- Do NOT include parentheticals: no "(smiling)", "(crying)", "(quietly)"',
+    '- Do NOT include square brackets: no "[nods]", "[pauses]", "[takes a deep breath]"',
+    '- Do NOT include asterisk actions: no "*frowns*", "*leans forward*"',
+    '- Do NOT include scripted prefixes like "Patient:", "James:", or "The patient says:"',
+    '- Do NOT wrap the reply in quotes',
+    '- Do NOT describe physical actions, facial expressions, or gestures',
+    '- If the patient needs to express emotion, let it come through the words they choose — e.g. "I just don\'t understand why this is happening to me" instead of "(tearfully) Why me?"'
   ].join('\n');
 }
 
+
+/* Phase 14.35 — strip gesture/stage-direction text from patient replies */
+function stripStageDirections(input) {
+  if (typeof input !== 'string') return '';
+  var s = input;
+
+  s = s.replace(/\([^)]{1,120}\)/g, ' ');
+  s = s.replace(/\[[^\]]{1,120}\]/g, ' ');
+  s = s.replace(/\*[^*]{1,80}\*/g, ' ');
+  s = s.replace(/^\s*(?:Patient|P|The patient|[A-Z][a-zA-Z]{2,20})\s*:\s*/gm, '');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+  s = s.replace(/^\s*["'\u201c\u2018]+|["'\u201d\u2019]+\s*$/g, '');
+  s = s.replace(/\s+/g, ' ').trim();
+
+  return s;
+}
 async function chat({ station, messages }) {
   if (!station || typeof station !== 'object') {
     throw new Error('Station context is required.');
@@ -90,7 +116,13 @@ async function chat({ station, messages }) {
     }
   });
 
-  const reply = extractText(response).trim();
+  const raw = extractText(response).trim();
+  const reply = stripStageDirections(raw);
+  if (!reply) {
+    console.warn('[SimulatedPatient] Empty after strip — using raw');
+    if (!raw) throw new Error('Patient did not respond.');
+    return raw;
+  }
   if (!reply) {
     throw new Error('Patient did not respond.');
   }
@@ -98,3 +130,5 @@ async function chat({ station, messages }) {
 }
 
 module.exports = { chat };
+
+
