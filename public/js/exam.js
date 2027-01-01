@@ -4501,7 +4501,222 @@ function updateGradingChip(uid, status, assessment) {
       init();
     }
   })();
+
+  /* ============================================================
+     Phase 14.36 — Certificate PDF preview modal
+     - Injects a "Preview PDF" button into the certificate-result
+       block (next to Download + Verify buttons)
+     - Clicking opens a modal with the PDF in an iframe
+     - Uses /api/certificates/:certId/preview (inline disposition)
+     - Backdrop click / X / Escape close the modal
+     - Reuses the existing certId — no duplicate certificate created
+     ============================================================ */
+
+  (function __certPreview36() {
+    var modalEl = null;
+    var currentCertId = null;
+    var previousFocus = null;
+
+    /* ---------- Build modal shell ---------- */
+
+    function ensureModal() {
+      if (modalEl) return modalEl;
+
+      modalEl = document.createElement('div');
+      modalEl.className = 'modal preview-pdf-modal';
+      modalEl.id = 'certPreviewModal';
+      modalEl.hidden = true;
+      modalEl.setAttribute('role', 'dialog');
+      modalEl.setAttribute('aria-modal', 'true');
+      modalEl.setAttribute('aria-labelledby', 'certPreviewTitle');
+      modalEl.innerHTML =
+        '<div class="modal-backdrop" data-cert-preview-close></div>' +
+        '<div class="modal-panel modal-panel-wide">' +
+          '<div class="cert-preview-header">' +
+            '<div class="cert-preview-header-info">' +
+              '<div class="cert-preview-header-title" id="certPreviewTitle">Certificate Preview</div>' +
+              '<div class="cert-preview-header-id">ID: <strong id="certPreviewId">—</strong></div>' +
+            '</div>' +
+            '<button type="button" class="cert-preview-close" aria-label="Close preview" data-cert-preview-close>' +
+              '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<line x1="18" y1="6" x2="6" y2="18"/>' +
+                '<line x1="6" y1="6" x2="18" y2="18"/>' +
+              '</svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="cert-preview-frame-wrap">' +
+            '<iframe class="cert-preview-frame" id="certPreviewFrame" title="Certificate PDF preview"></iframe>' +
+            '<div class="cert-preview-loading" id="certPreviewLoading">' +
+              '<div class="cert-preview-loading-spinner" aria-hidden="true"></div>' +
+              '<span>Loading PDF\u2026</span>' +
+            '</div>' +
+            '<div class="cert-preview-error" id="certPreviewError" hidden>' +
+              '<span id="certPreviewErrorText">Could not load preview.</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cert-preview-footer">' +
+            '<button type="button" class="btn btn-outline-dark" data-cert-preview-close>Close</button>' +
+            '<a id="certPreviewDownloadLink" class="btn btn-primary" download>Download PDF</a>' +
+            '<a id="certPreviewVerifyLink" class="btn btn-outline-dark" target="_blank" rel="noopener">Verify Online</a>' +
+          '</div>' +
+        '</div>';
+
+      document.body.appendChild(modalEl);
+
+      modalEl.addEventListener('click', function (e) {
+        if (e.target.closest('[data-cert-preview-close]')) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modalEl && !modalEl.hidden) {
+          closeModal();
+        }
+      });
+
+      return modalEl;
+    }
+
+    /* ---------- Open / close ---------- */
+
+    function openModal(certId, downloadUrl, verifyUrl) {
+      ensureModal();
+      currentCertId = certId;
+      previousFocus = document.activeElement;
+
+      var idEl = document.getElementById('certPreviewId');
+      var frame = document.getElementById('certPreviewFrame');
+      var loading = document.getElementById('certPreviewLoading');
+      var errorEl = document.getElementById('certPreviewError');
+      var errorText = document.getElementById('certPreviewErrorText');
+      var dl = document.getElementById('certPreviewDownloadLink');
+      var vl = document.getElementById('certPreviewVerifyLink');
+
+      if (idEl) idEl.textContent = certId || '—';
+      if (dl) dl.href = downloadUrl || ('/api/certificates/' + encodeURIComponent(certId) + '/download');
+      if (vl) vl.href = verifyUrl || ('/verify?slug=' + encodeURIComponent(certId));
+
+      if (loading) loading.hidden = false;
+      if (errorEl) errorEl.hidden = true;
+
+      modalEl.hidden = false;
+
+      // Load the preview PDF via the inline route
+      var previewUrl = '/api/certificates/' + encodeURIComponent(certId) + '/preview';
+      if (frame) {
+        frame.onload = function () {
+          if (loading) loading.hidden = true;
+        };
+        frame.src = previewUrl;
+      }
+
+      // Error detection — after 8s if the PDF hasn't loaded, or on error event
+      setTimeout(function () {
+        try {
+          // If loading indicator is still visible and iframe has no content → error
+          if (loading && !loading.hidden) {
+            loading.hidden = true;
+            if (errorEl) errorEl.hidden = false;
+            if (errorText) errorText.textContent = 'Preview is taking too long. Try downloading instead.';
+          }
+        } catch (_) {}
+      }, 8000);
+
+      // Focus the close button for accessibility
+      setTimeout(function () {
+        var closeBtn = modalEl.querySelector('.cert-preview-close');
+        if (closeBtn) try { closeBtn.focus(); } catch (_) {}
+      }, 80);
+    }
+
+    function closeModal() {
+      if (!modalEl || modalEl.hidden) return;
+      modalEl.hidden = true;
+      var frame = document.getElementById('certPreviewFrame');
+      if (frame) {
+        // Clear iframe src to stop the PDF from staying in memory
+        try { frame.src = 'about:blank'; } catch (_) {}
+      }
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        try { previousFocus.focus(); } catch (_) {}
+      }
+      previousFocus = null;
+      currentCertId = null;
+    }
+
+    /* ---------- Inject "Preview PDF" button into certificate-result ---------- */
+
+    function injectPreviewButton() {
+      var resultEl = document.getElementById('certificateResult');
+      if (!resultEl || resultEl.hidden) return;
+
+      var actionsEl = resultEl.querySelector('.certificate-actions');
+      if (!actionsEl) return;
+
+      if (actionsEl.querySelector('#certificatePreviewBtn')) return;
+
+      var certIdEl = document.getElementById('certificateIdDisplay');
+      var certId = certIdEl ? certIdEl.textContent.trim() : '';
+      if (!certId || certId === '—') return;
+
+      var dlLink = document.getElementById('certificateDownloadLink');
+      var vlLink = document.getElementById('certificateVerifyLink');
+      var downloadUrl = dlLink ? dlLink.href : null;
+      var verifyUrl = vlLink ? vlLink.href : null;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'certificatePreviewBtn';
+      btn.className = 'certificate-preview-btn';
+      btn.setAttribute('aria-label', 'Preview certificate as PDF');
+      btn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>' +
+          '<circle cx="12" cy="12" r="3"/>' +
+        '</svg>' +
+        '<span>Preview PDF</span>';
+
+      btn.addEventListener('click', function () {
+        openModal(certId, downloadUrl, verifyUrl);
+      });
+
+      // Insert before the "Download PDF" button so order is Preview | Download | Verify
+      var dlBtn = actionsEl.querySelector('#certificateDownloadLink');
+      if (dlBtn && dlBtn.parentNode === actionsEl) {
+        actionsEl.insertBefore(btn, dlBtn);
+      } else {
+        actionsEl.insertBefore(btn, actionsEl.firstChild);
+      }
+    }
+
+    /* ---------- Watch for certificateResult to appear ---------- */
+
+    function watchResult() {
+      injectPreviewButton();
+    }
+
+    /* ---------- Init ---------- */
+
+    function init() {
+      watchResult();
+      setInterval(watchResult, 800);
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') watchResult();
+      });
+
+      console.info('[Exam] Certificate preview ready (Phase 14.36)');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
 })();
+
 
 
 

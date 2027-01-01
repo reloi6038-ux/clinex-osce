@@ -315,3 +315,93 @@
   .verify-spinner { animation: none !important; }
   .verify-form-input { transition: none !important; }
 }
+
+/* ============================================================
+   Phase 14.36 — Preview PDF button in verify actions
+   ============================================================ */
+
+.verify-preview-btn {
+  /* Same style as .btn-outline-dark */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--gray-200, #d5dfeb);
+  background: transparent;
+  color: var(--navy-800, #0a1f44);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 140px;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.verify-preview-btn:hover {
+  border-color: var(--teal-500, #0fa3a3);
+  color: var(--teal-600, #0d8f8f);
+  background: rgba(15, 163, 163, 0.06);
+}
+.verify-preview-btn:focus-visible {
+  outline: 3px solid var(--gold-400, #e6c766);
+  outline-offset: 2px;
+}
+
+.verify-pdf-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(6, 21, 47, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.verify-pdf-modal-overlay[hidden] { display: none; }
+
+.verify-pdf-modal {
+  position: relative;
+  background: #ffffff;
+  border-radius: 22px;
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 40px 100px rgba(6, 21, 47, 0.4), 0 12px 32px rgba(6, 21, 47, 0.25);
+}
+
+.verify-pdf-modal .cert-preview-header { padding: 18px 24px; }
+
+@media (max-width: 720px) {
+  .verify-pdf-modal-overlay { padding: 0; align-items: end; }
+  .verify-pdf-modal {
+    max-width: 100%;
+    max-height: 92vh;
+    height: 92vh;
+    border-radius: 22px 22px 0 0;
+  }
+  .verify-preview-btn { width: 100%; }
+}
+
+html[data-theme="dark"] .verify-preview-btn {
+  background: transparent;
+  border-color: var(--dm-border-2, rgba(255, 255, 255, 0.16));
+  color: var(--dm-text, #e8eef7);
+}
+html[data-theme="dark"] .verify-preview-btn:hover {
+  border-color: var(--dm-teal, #2dd4bf);
+  color: var(--dm-teal-2, #5eead4);
+  background: rgba(45, 212, 191, 0.10);
+}
+html[data-theme="dark"] .verify-pdf-modal {
+  background: var(--dm-surface, #111a2e);
+  border: 1px solid var(--dm-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verify-preview-btn { transition: none !important; }
+}

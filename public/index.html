@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8" />
   <script>
     try {
       var __t = localStorage.getItem('clinex_theme');
@@ -11,47 +12,18 @@
       }
     } catch (e) {}
   </script>
-  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="ClinEx OSCE — open-source, AI-powered OSCE practice for medical students, doctors and nurses. No sign-up, no login." />
   <meta name="theme-color" content="#0A1F44" />
+  <title>ClinEx OSCE — Practice. Perform. Perfect Your Clinical Skills.</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.json" />
-  <title>ClinEx OSCE — Practice. Perform. Perfect Your Clinical Skills.</title>
   <link rel="stylesheet" href="/css/styles.css" />
-
-  <!-- Phase 14.6 inline — remove homepage grid (backup override) -->
-  <style>
-    .hero > [class*="grid"],
-    .hero::before,
-    .hero::after,
-    .hero [class="hero-grid"] {
-      display: none !important;
-      background: none !important;
-      background-image: none !important;
-    }
-    section.hero {
-      background-image:
-        radial-gradient(1200px 600px at 10% -20%, rgba(15, 163, 163, 0.35), transparent 55%),
-        radial-gradient(1000px 600px at 95% 5%, rgba(212, 175, 55, 0.20), transparent 55%),
-        linear-gradient(165deg, #030c1d 0%, #0a1f44 50%, #102a5c 100%) !important;
-      background-size: auto !important;
-    }
-  </style>
   <link rel="stylesheet" href="/css/dark.css" />
 </head>
 <body>
+
   <header class="site-header">
-  <script>
-    try {
-      var __t = localStorage.getItem('clinex_theme');
-      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else if (__t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch (e) {}
-  </script>
     <nav class="nav container" aria-label="Main navigation">
       <a href="/" class="brand" aria-label="ClinEx OSCE home">
         <span class="brand-mark" aria-hidden="true">
@@ -97,92 +69,84 @@
       </div>
 
       <div class="container hero-split">
-      <div class="hero-inner">
-        <span class="eyebrow reveal">Open Source • AI-Powered • No Registration Required</span>
-        <h1 class="hero-title reveal">
-          Practice. Perform.<br />
-          <span class="gradient-text">Perfect Your Clinical Skills.</span>
-        </h1>
-        <p class="hero-subtitle reveal">
-          ClinEx OSCE is a premium, AI-powered Objective Structured Clinical
-          Examination platform for medical students, graduates, doctors,
-          nurses, and healthcare professionals. Open the site and start —
-          no account, no password, no subscription.
-        </p>
+        <div class="hero-inner">
+          <span class="eyebrow reveal">Open Source • AI-Powered • No Registration Required</span>
+          <h1 class="hero-title reveal">
+            Practice. Perform.<br />
+            <span class="gradient-text">Perfect Your Clinical Skills.</span>
+          </h1>
+          <p class="hero-subtitle reveal">
+            ClinEx OSCE is a premium, AI-powered Objective Structured Clinical
+            Examination platform for medical students, graduates, doctors,
+            nurses, and healthcare professionals. Open the site and start —
+            no account, no password, no subscription.
+          </p>
 
-        <div class="hero-actions reveal">
-          <a href="/exam" class="btn btn-primary btn-lg">Start Practising — Free</a>
-          <button type="button" class="btn btn-outline btn-lg live-demo-btn" id="liveDemoBtn" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span>Try a Live Demo</span>
-        </button>
-        <a href="#how" class="btn btn-outline btn-lg">How It Works</a>
+          <div class="hero-actions reveal">
+            <a href="/exam" class="btn btn-primary btn-lg">Start Practising — Free</a>
+            <button type="button" class="btn btn-outline btn-lg live-demo-btn" id="liveDemoBtn" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Try a Live Demo</span>
+            </button>
+            <a href="#how" class="btn btn-outline btn-lg">How It Works</a>
+          </div>
+
+          <ul class="trust-row reveal">
+            <li>✓ No sign-up</li>
+            <li>✓ No payments</li>
+            <li>✓ Works offline</li>
+          </ul>
+
+          <div class="status-pill reveal" id="api-status" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">Checking backend status…</span>
+          </div>
         </div>
 
-        <ul class="trust-row reveal">
-          <li>✓ No sign-up</li>
-          <li>✓ No payments</li>
-          <li>✓ Works offline</li>
-        </ul>
-
-        <div class="status-pill reveal" id="api-status" role="status" aria-live="polite">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-text">Checking backend status…</span>
+        <div class="hero-preview reveal" aria-hidden="true">
+          <span class="preview-badge">Live preview</span>
+          <article class="preview-station">
+            <header class="preview-header">
+              <div class="preview-header-text">
+                <span class="preview-station-label">Station 2 of 3</span>
+                <h3 class="preview-title">Chest Pain Assessment</h3>
+              </div>
+              <div class="preview-timer-wrap">
+                <svg class="preview-timer-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span class="preview-timer" id="previewTimer">08:42</span>
+              </div>
+            </header>
+            <div class="preview-body">
+              <div class="preview-patient">
+                <span class="preview-patient-name">Mr. James Okafor</span>
+                <span class="preview-patient-sep">·</span>
+                <span class="preview-patient-meta">58, Male</span>
+              </div>
+              <div class="preview-vitals">
+                <span class="preview-vital"><span class="preview-vital-label">BP</span>148/92</span>
+                <span class="preview-vital"><span class="preview-vital-label">HR</span>96</span>
+                <span class="preview-vital"><span class="preview-vital-label">RR</span>22</span>
+              </div>
+              <p class="preview-scenario">
+                2-hour history of central chest pain, diaphoretic, radiating to left arm.
+              </p>
+              <div class="preview-chat">
+                <div class="preview-bubble preview-bubble-user">What brought you in today?</div>
+                <div class="preview-bubble preview-bubble-patient">I've had this heavy pressure in my chest for about two hours…</div>
+              </div>
+              <ul class="preview-tasks" id="previewTasks">
+                <li class="preview-task">Take a focused history</li>
+                <li class="preview-task">Identify red flags</li>
+                <li class="preview-task">Formulate a differential</li>
+              </ul>
+            </div>
+          </article>
         </div>
       </div>
-        <div class="hero-preview reveal" aria-hidden="true">
-      <span class="preview-badge">Live preview</span>
-      <article class="preview-station">
-        <header class="preview-header">
-  <script>
-    try {
-      var __t = localStorage.getItem('clinex_theme');
-      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else if (__t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch (e) {}
-  </script>
-          <div class="preview-header-text">
-            <span class="preview-station-label">Station 2 of 3</span>
-            <h3 class="preview-title">Chest Pain Assessment</h3>
-          </div>
-          <div class="preview-timer-wrap">
-            <svg class="preview-timer-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 12 12 16 14"/>
-            </svg>
-            <span class="preview-timer" id="previewTimer">08:42</span>
-          </div>
-        </header>
-        <div class="preview-body">
-          <div class="preview-patient">
-            <span class="preview-patient-name">Mr. James Okafor</span>
-            <span class="preview-patient-sep">·</span>
-            <span class="preview-patient-meta">58, Male</span>
-          </div>
-          <div class="preview-vitals">
-            <span class="preview-vital"><span class="preview-vital-label">BP</span>148/92</span>
-            <span class="preview-vital"><span class="preview-vital-label">HR</span>96</span>
-            <span class="preview-vital"><span class="preview-vital-label">RR</span>22</span>
-          </div>
-          <p class="preview-scenario">
-            2-hour history of central chest pain, diaphoretic, radiating to left arm.
-          </p>
-          <div class="preview-chat">
-            <div class="preview-bubble preview-bubble-user">What brought you in today?</div>
-            <div class="preview-bubble preview-bubble-patient">I've had this heavy pressure in my chest for about two hours…</div>
-          </div>
-          <ul class="preview-tasks" id="previewTasks">
-            <li class="preview-task">Take a focused history</li>
-            <li class="preview-task">Identify red flags</li>
-            <li class="preview-task">Formulate a differential</li>
-          </ul>
-        </div>
-      </article>
-    </div>
-  </div></section>
+    </section>
 
     <section class="stats-strip" aria-label="Platform highlights">
       <div class="container">
@@ -216,16 +180,6 @@
     <section id="features" class="section">
       <div class="container">
         <header class="section-header reveal">
-  <script>
-    try {
-      var __t = localStorage.getItem('clinex_theme');
-      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else if (__t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch (e) {}
-  </script>
           <span class="section-eyebrow">Features</span>
           <h2 class="section-title">Built for Serious Clinical Practice</h2>
           <p class="section-subtitle">
@@ -286,24 +240,9 @@
       </div>
     </section>
 
-    <!-- ==========================================================
-         Phase 14.16 — Audience / persona strip
-         Swap the 4 persona cards for testimonial quotes when
-         real testimonials are available (see note in CSS).
-         ========================================================== -->
     <section id="audiences" class="section persona-band" aria-label="Who ClinEx OSCE is for">
       <div class="container">
         <header class="section-header reveal">
-  <script>
-    try {
-      var __t = localStorage.getItem('clinex_theme');
-      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else if (__t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch (e) {}
-  </script>
           <span class="section-eyebrow">Audience</span>
           <h2 class="section-title">Built for Clinicians at Every Stage</h2>
           <p class="section-subtitle">
@@ -364,19 +303,10 @@
         </div>
       </div>
     </section>
+
     <section id="specialties" class="section section-alt">
       <div class="container">
         <header class="section-header reveal">
-  <script>
-    try {
-      var __t = localStorage.getItem('clinex_theme');
-      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else if (__t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch (e) {}
-  </script>
           <span class="section-eyebrow">Coverage</span>
           <h2 class="section-title">22 Medical Specialties</h2>
           <p class="section-subtitle">
@@ -415,16 +345,6 @@
     <section id="how" class="section">
       <div class="container">
         <header class="section-header reveal">
-  <script>
-    try {
-      var __t = localStorage.getItem('clinex_theme');
-      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else if (__t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch (e) {}
-  </script>
           <span class="section-eyebrow">Process</span>
           <h2 class="section-title">How It Works</h2>
           <p class="section-subtitle">
@@ -544,16 +464,6 @@
     <section id="faq" class="section section-alt">
       <div class="container container-narrow">
         <header class="section-header reveal">
-  <script>
-    try {
-      var __t = localStorage.getItem('clinex_theme');
-      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else if (__t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch (e) {}
-  </script>
           <span class="section-eyebrow">Questions</span>
           <h2 class="section-title">Frequently Asked</h2>
         </header>
@@ -626,22 +536,20 @@
         <h4>Platform</h4>
         <ul>
           <li><a href="#features">Features</a></li>
-        <li><a href="/learn">Learn</a></li>
           <li><a href="#specialties">Specialties</a></li>
           <li><a href="#how">How It Works</a></li>
-          <li><a href="/dashboard">Dashboard</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-          <h4>Resources</h4>
-          <ul>
-            <li><a href="/verify">Verify a Certificate</a></li>
-            <li><a href="/learn">Learning Centre</a></li>
-            <li><a href="/dashboard">Dashboard</a></li>
-          </ul>
-        </div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="/verify">Verify a Certificate</a></li>
+          <li><a href="/learn">Learning Centre</a></li>
+          <li><a href="/dashboard">Dashboard</a></li>
+        </ul>
+      </div>
 
       <div class="footer-col footer-col-wide">
         <h4>Medical Disclaimer</h4>
@@ -659,23 +567,11 @@
     </div>
   </footer>
 
-  <script src="/js/app.js" defer></script>
-  <script src="/js/pwa.js" defer></script>
   <!-- Live Demo modal -->
   <div class="demo-overlay" id="demoModal" hidden role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
     <div class="demo-backdrop" data-demo-close></div>
     <div class="demo-panel">
       <header class="demo-header">
-  <script>
-    try {
-      var __t = localStorage.getItem('clinex_theme');
-      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else if (__t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch (e) {}
-  </script>
         <div class="demo-header-text">
           <span class="demo-eyebrow">Live Demo</span>
           <h2 class="demo-title" id="demoModalTitle">Generating a station…</h2>
@@ -699,21 +595,9 @@
       </footer>
     </div>
   </div>
+
+  <script src="/js/app.js" defer></script>
+  <script src="/js/pwa.js" defer></script>
   <script src="/js/dark.js" defer></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

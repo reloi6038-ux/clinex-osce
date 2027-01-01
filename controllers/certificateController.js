@@ -60,4 +60,27 @@ async function download(req, res) {
   }
 }
 
-module.exports = { create, verify, download };
+async function preview(req, res) {
+  try {
+    const { certificateId } = req.params;
+    const pdfBuffer = await certificateService.generateCertificatePDF(certificateId);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      'inline; filename="clinex-osce-' + certificateId + '.pdf"'
+    );
+    res.setHeader('Content-Length', pdfBuffer.length);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(pdfBuffer);
+  } catch (err) {
+    const status = err.status || 500;
+    console.error('[CertificateController] Preview failed:', err.message);
+    if (status === 404) {
+      return res.status(404).json({ success: false, message: 'Certificate not found.' });
+    }
+    return res.status(500).json({ success: false, message: 'Failed to generate PDF.' });
+  }
+}
+module.exports = { create, verify, download, preview };
+

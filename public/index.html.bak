@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ClinEx OSCE — open-source, AI-powered OSCE practice for medical students, doctors and nurses. No sign-up, no login." />
+  <meta name="theme-color" content="#0A1F44" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>ClinEx OSCE — Practice. Perform. Perfect Your Clinical Skills.</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+
+  <!-- Phase 14.6 inline — remove homepage grid (backup override) -->
+  <style>
+    .hero > [class*="grid"],
+    .hero::before,
+    .hero::after,
+    .hero [class="hero-grid"] {
+      display: none !important;
+      background: none !important;
+      background-image: none !important;
+    }
+    section.hero {
+      background-image:
+        radial-gradient(1200px 600px at 10% -20%, rgba(15, 163, 163, 0.35), transparent 55%),
+        radial-gradient(1000px 600px at 95% 5%, rgba(212, 175, 55, 0.20), transparent 55%),
+        linear-gradient(165deg, #030c1d 0%, #0a1f44 50%, #102a5c 100%) !important;
+      background-size: auto !important;
+    }
+  </style>
+  <link rel="stylesheet" href="/css/dark.css" />
+</head>
+<body>
+  <header class="site-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+    <nav class="nav container" aria-label="Main navigation">
+      <a href="/" class="brand" aria-label="ClinEx OSCE home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36">
+            <defs>
+              <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0FA3A3"/>
+                <stop offset="100%" stop-color="#0A1F44"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#lg1)"/>
+            <path d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#FFFFFF"/>
+            <path d="M8 34c4-2 8-2 12 0s8 2 12 0 6-2 8 0" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">ClinEx <strong>OSCE</strong></span>
+      </a>
+
+      <button class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="#features">Features</a></li>
+        <li><a href="/learn">Learn</a></li>
+        <li><a href="#specialties">Specialties</a></li>
+        <li><a href="#how">How It Works</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/verify">Verify</a></li>
+      </ul>
+
+      <a href="/exam" class="btn btn-primary btn-sm nav-cta">Start Practising</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-orbs" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+      </div>
+
+      <div class="container hero-split">
+      <div class="hero-inner">
+        <span class="eyebrow reveal">Open Source • AI-Powered • No Registration Required</span>
+        <h1 class="hero-title reveal">
+          Practice. Perform.<br />
+          <span class="gradient-text">Perfect Your Clinical Skills.</span>
+        </h1>
+        <p class="hero-subtitle reveal">
+          ClinEx OSCE is a premium, AI-powered Objective Structured Clinical
+          Examination platform for medical students, graduates, doctors,
+          nurses, and healthcare professionals. Open the site and start —
+          no account, no password, no subscription.
+        </p>
+
+        <div class="hero-actions reveal">
+          <a href="/exam" class="btn btn-primary btn-lg">Start Practising — Free</a>
+          <button type="button" class="btn btn-outline btn-lg live-demo-btn" id="liveDemoBtn" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Try a Live Demo</span>
+        </button>
+        <a href="#how" class="btn btn-outline btn-lg">How It Works</a>
+        </div>
+
+        <ul class="trust-row reveal">
+          <li>✓ No sign-up</li>
+          <li>✓ No payments</li>
+          <li>✓ Works offline</li>
+        </ul>
+
+        <div class="status-pill reveal" id="api-status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Checking backend status…</span>
+        </div>
+      </div>
+        <div class="hero-preview reveal" aria-hidden="true">
+      <span class="preview-badge">Live preview</span>
+      <article class="preview-station">
+        <header class="preview-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+          <div class="preview-header-text">
+            <span class="preview-station-label">Station 2 of 3</span>
+            <h3 class="preview-title">Chest Pain Assessment</h3>
+          </div>
+          <div class="preview-timer-wrap">
+            <svg class="preview-timer-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span class="preview-timer" id="previewTimer">08:42</span>
+          </div>
+        </header>
+        <div class="preview-body">
+          <div class="preview-patient">
+            <span class="preview-patient-name">Mr. James Okafor</span>
+            <span class="preview-patient-sep">·</span>
+            <span class="preview-patient-meta">58, Male</span>
+          </div>
+          <div class="preview-vitals">
+            <span class="preview-vital"><span class="preview-vital-label">BP</span>148/92</span>
+            <span class="preview-vital"><span class="preview-vital-label">HR</span>96</span>
+            <span class="preview-vital"><span class="preview-vital-label">RR</span>22</span>
+          </div>
+          <p class="preview-scenario">
+            2-hour history of central chest pain, diaphoretic, radiating to left arm.
+          </p>
+          <div class="preview-chat">
+            <div class="preview-bubble preview-bubble-user">What brought you in today?</div>
+            <div class="preview-bubble preview-bubble-patient">I've had this heavy pressure in my chest for about two hours…</div>
+          </div>
+          <ul class="preview-tasks" id="previewTasks">
+            <li class="preview-task">Take a focused history</li>
+            <li class="preview-task">Identify red flags</li>
+            <li class="preview-task">Formulate a differential</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div></section>
+
+    <section class="stats-strip" aria-label="Platform highlights">
+      <div class="container">
+        <div class="stats-live-row">
+          <span class="stats-live-badge" id="statsLiveBadge" title="Live data from the ClinEx OSCE database">
+            <span class="stats-live-dot" aria-hidden="true"></span>
+            <span class="stats-live-text">Live</span>
+          </span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat reveal">
+            <div class="stat-num" data-count="22" id="statSpecialties">0</div>
+            <div class="stat-label">Medical Specialties</div>
+          </div>
+          <div class="stat reveal">
+            <div class="stat-num" data-count="0" id="statStations">0</div>
+            <div class="stat-label">Stations Generated</div>
+          </div>
+          <div class="stat reveal">
+            <div class="stat-num" data-count="0" id="statExams">0</div>
+            <div class="stat-label">Exams Completed</div>
+          </div>
+          <div class="stat reveal">
+            <div class="stat-num" data-count="0" id="statCertificates">0</div>
+            <div class="stat-label">Certificates Issued</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+          <span class="section-eyebrow">Features</span>
+          <h2 class="section-title">Built for Serious Clinical Practice</h2>
+          <p class="section-subtitle">
+            Everything you need to rehearse OSCE stations end-to-end — from
+            scenario generation to certifiable performance review.
+          </p>
+        </header>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </div>
+            <h3>AI-Generated Stations</h3>
+            <p>Google Gemini creates original clinical scenarios, patient demographics, vital signs, checklists, and model answers for every specialty.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Simulated Patients</h3>
+            <p>Interactive virtual patients that respond consistently to your history-taking, so you rehearse the conversation as well as the checklist.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-navy" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3>Structured Assessment</h3>
+            <p>Rubric-based marking, percentage scores, performance classification, and targeted learning recommendations after every attempt.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </div>
+            <h3>Professional Certificates</h3>
+            <p>Elegant PDF certificates with a unique ID, QR verification code, golden seal, and authorised signature. Download and share.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <h3>Timed Under Pressure</h3>
+            <p>Every station runs against a live countdown — rehearsing the real exam rhythm, not a leisurely study session.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon icon-navy" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            </div>
+            <h3>Works Offline</h3>
+            <p>Installable Progressive Web App with cached scenarios and local progress tracking via IndexedDB — practise anywhere.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         Phase 14.16 — Audience / persona strip
+         Swap the 4 persona cards for testimonial quotes when
+         real testimonials are available (see note in CSS).
+         ========================================================== -->
+    <section id="audiences" class="section persona-band" aria-label="Who ClinEx OSCE is for">
+      <div class="container">
+        <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+          <span class="section-eyebrow">Audience</span>
+          <h2 class="section-title">Built for Clinicians at Every Stage</h2>
+          <p class="section-subtitle">
+            Whether you're preparing for finals, taking a licensure exam, or
+            keeping skills sharp, ClinEx OSCE fits your study.
+          </p>
+        </header>
+
+        <div class="persona-row">
+          <article class="persona-item reveal">
+            <div class="persona-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              </svg>
+            </div>
+            <h3>Final-Year Medical Students</h3>
+            <p>Timed stations across every subspecialty on your OSCE finals — with structured feedback.</p>
+            <span class="persona-tag">OSCE Finals</span>
+          </article>
+
+          <article class="persona-item reveal">
+            <div class="persona-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+            </div>
+            <h3>IMGs &amp; International Graduates</h3>
+            <p>Realistic stations aligned to PLAB 2, USMLE Step 2 CS, and MCCQE formats.</p>
+            <span class="persona-tag">PLAB · USMLE · MCCQE</span>
+          </article>
+
+          <article class="persona-item reveal">
+            <div class="persona-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2"/>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+              </svg>
+            </div>
+            <h3>Doctors &amp; Residents</h3>
+            <p>Keep clinical exam fluency sharp — refresh the skills you use every day, under time pressure.</p>
+            <span class="persona-tag">CME / Revalidation</span>
+          </article>
+
+          <article class="persona-item reveal">
+            <div class="persona-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                <path d="M3.22 12H9.5l1.5-3 2 5 1.5-3h3.27"/>
+              </svg>
+            </div>
+            <h3>Nurses &amp; Allied Health</h3>
+            <p>History-taking, communication, and clinical skills stations in an exam-structured format.</p>
+            <span class="persona-tag">Nursing OSCEs</span>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="specialties" class="section section-alt">
+      <div class="container">
+        <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+          <span class="section-eyebrow">Coverage</span>
+          <h2 class="section-title">22 Medical Specialties</h2>
+          <p class="section-subtitle">
+            From General Medicine to Nursing Clinical Skills — pick a specialty,
+            set the difficulty, and generate a fresh station.
+          </p>
+        </header>
+
+        <ul class="specialty-grid reveal">
+          <li>General Medicine</li>
+          <li>General Surgery</li>
+          <li>Cardiology</li>
+          <li>Neurology</li>
+          <li>Respiratory Medicine</li>
+          <li>Gastroenterology</li>
+          <li>Endocrinology</li>
+          <li>Psychiatry</li>
+          <li>Paediatrics</li>
+          <li>Obstetrics &amp; Gynaecology</li>
+          <li>Orthopaedics</li>
+          <li>Emergency Medicine</li>
+          <li>Anaesthesiology</li>
+          <li>Ophthalmology</li>
+          <li>ENT</li>
+          <li>Dermatology</li>
+          <li>Rheumatology</li>
+          <li>Nephrology</li>
+          <li>Urology</li>
+          <li>Oncology</li>
+          <li>Nursing Clinical Skills</li>
+          <li>Communication &amp; Ethics</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="how" class="section">
+      <div class="container">
+        <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+          <span class="section-eyebrow">Process</span>
+          <h2 class="section-title">How It Works</h2>
+          <p class="section-subtitle">
+            Four steps from "I have five minutes" to "I just finished a station."
+          </p>
+        </header>
+
+        <ol class="steps-visual">
+
+          <li class="step-visual reveal">
+            <div class="step-preview" aria-hidden="true">
+              <div class="mini-card mini-setup">
+                <div class="mini-label">Specialty</div>
+                <div class="mini-select">
+                  <span>Cardiology</span>
+                  <svg class="mini-chevron" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="mini-row">
+                  <div class="mini-pill"><span class="mini-pill-label">Stations</span><span class="mini-pill-value">3</span></div>
+                  <div class="mini-pill"><span class="mini-pill-label">Time</span><span class="mini-pill-value">10m</span></div>
+                </div>
+                <div class="mini-cta">Begin Examination</div>
+              </div>
+            </div>
+            <div class="step-body">
+              <span class="step-num">1</span>
+              <div>
+                <h3>Choose a Specialty</h3>
+                <p>Pick from 22 specialties and set difficulty, format, station count, and duration.</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="step-visual reveal">
+            <div class="step-preview" aria-hidden="true">
+              <div class="mini-card mini-generate">
+                <div class="mini-gen-header">
+                  <span class="mini-gen-dot"></span>
+                  <span>Generating…</span>
+                </div>
+                <div class="mini-skel-row"></div>
+                <div class="mini-skel-row short"></div>
+                <div class="mini-skel-row"></div>
+                <div class="mini-skel-row medium"></div>
+                <div class="mini-skel-row"></div>
+              </div>
+            </div>
+            <div class="step-body">
+              <span class="step-num">2</span>
+              <div>
+                <h3>Generate Your Exam</h3>
+                <p>Gemini creates original OSCE stations with scenarios, vitals, checklists and model answers.</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="step-visual reveal">
+            <div class="step-preview" aria-hidden="true">
+              <div class="mini-card mini-perform">
+                <div class="mini-timer-row">
+                  <span class="mini-timer-text">08:42</span>
+                  <span class="mini-timer-progress"><span></span></span>
+                </div>
+                <div class="mini-notes">Your notes…</div>
+                <div class="mini-chat">
+                  <div class="mini-chat-bubble mini-chat-user"></div>
+                  <div class="mini-chat-bubble mini-chat-patient"></div>
+                </div>
+              </div>
+            </div>
+            <div class="step-body">
+              <span class="step-num">3</span>
+              <div>
+                <h3>Perform Under Time Pressure</h3>
+                <p>Use the countdown timer, take notes, interview the simulated patient, submit your answers.</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="step-visual reveal">
+            <div class="step-preview" aria-hidden="true">
+              <div class="mini-card mini-feedback">
+                <div class="mini-fb-header">
+                  <span class="mini-fb-grade">Excellent</span>
+                  <span class="mini-fb-score">82%</span>
+                </div>
+                <div class="mini-fb-row">
+                  <span class="mini-fb-check mini-fb-check-met">✓</span>
+                  <span class="mini-fb-label"></span>
+                  <span class="mini-fb-num">90</span>
+                </div>
+                <div class="mini-fb-row">
+                  <span class="mini-fb-check mini-fb-check-met">✓</span>
+                  <span class="mini-fb-label"></span>
+                  <span class="mini-fb-num">85</span>
+                </div>
+                <div class="mini-fb-row">
+                  <span class="mini-fb-check mini-fb-check-partial">◐</span>
+                  <span class="mini-fb-label"></span>
+                  <span class="mini-fb-num">60</span>
+                </div>
+              </div>
+            </div>
+            <div class="step-body">
+              <span class="step-num">4</span>
+              <div>
+                <h3>Receive AI Feedback</h3>
+                <p>Rubric-based scores, correct and missed points, and recommended learning topics.</p>
+              </div>
+            </div>
+          </li>
+
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-alt">
+      <div class="container container-narrow">
+        <header class="section-header reveal">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+          <span class="section-eyebrow">Questions</span>
+          <h2 class="section-title">Frequently Asked</h2>
+        </header>
+
+        <div class="faq-list">
+          <details class="faq-item reveal">
+            <summary>Is ClinEx OSCE really free?</summary>
+            <p>Yes — and always will be. The project is MIT-licensed and open source. There is no paid tier, no subscription, and no gated content.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Do I need to create an account?</summary>
+            <p>No. There is no sign-up, no login, no password. Your browser gets an anonymous session ID the first time you open the site, and that is all the platform ever needs.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>How does the AI generate stations?</summary>
+            <p>Google Gemini is called server-side with a structured prompt for your chosen specialty, difficulty, and station format. The response is validated and rendered as a full OSCE station — scenario, patient, vitals, checklist, model answer.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Can I use it offline?</summary>
+            <p>Yes. ClinEx OSCE is a Progressive Web App. Once installed, previously generated stations are cached and remain usable without a connection. Fresh generation still needs the internet.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Are the certificates verifiable?</summary>
+            <p>Each certificate carries a unique ID and a QR code that resolves to a public verification endpoint. Anyone can confirm a certificate is genuine without seeing the recipient's full record.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Is my data private?</summary>
+            <p>Your attempts are stored under an anonymous session ID — no name, no email, no IP-linked identity. You can clear your local history at any time. We do not sell or share data.</p>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>Who is ClinEx OSCE for?</summary>
+            <p>Medical students preparing for finals, IMGs sitting PLAB / USMLE Step 2 CS / equivalent, residents, nurses, and allied health professionals who want deliberate OSCE practice.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="cta-banner">
+      <div class="container cta-inner reveal">
+        <h2>Stop reading. Start practising.</h2>
+        <p>No account. No payment. A complete OSCE station in under sixty seconds.</p>
+        <div class="hero-actions">
+          <a href="/exam" class="btn btn-primary btn-lg">Start Practising — Free</a>
+          <a href="/verify" class="btn btn-outline btn-lg">Verify a Certificate</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <p class="footer-brand">ClinEx <strong>OSCE</strong></p>
+        <p class="footer-tagline">Practice. Perform. Perfect Your Clinical Skills.</p>
+        <ul class="footer-badges" aria-label="Licence and status badges">
+          <li>MIT Licence</li>
+          <li>No Login</li>
+          <li>PWA Ready</li>
+          <li>Gemini Free Tier</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+        <li><a href="/learn">Learn</a></li>
+          <li><a href="#specialties">Specialties</a></li>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="/verify">Verify a Certificate</a></li>
+            <li><a href="/learn">Learning Centre</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+          </ul>
+        </div>
+
+      <div class="footer-col footer-col-wide">
+        <h4>Medical Disclaimer</h4>
+        <p class="disclaimer">
+          ClinEx OSCE is an educational platform. It does not replace
+          professional clinical judgement, supervised training, or approved
+          medical guidelines. Always follow your institution's protocols.
+        </p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; <span id="year"></span> ClinEx OSCE Contributors — MIT Licence.</p>
+      <p>Built with care for clinicians everywhere.</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+  <script src="/js/pwa.js" defer></script>
+  <!-- Live Demo modal -->
+  <div class="demo-overlay" id="demoModal" hidden role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+    <div class="demo-backdrop" data-demo-close></div>
+    <div class="demo-panel">
+      <header class="demo-header">
+  <script>
+    try {
+      var __t = localStorage.getItem('clinex_theme');
+      if (__t === 'dark' || (!__t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else if (__t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+        <div class="demo-header-text">
+          <span class="demo-eyebrow">Live Demo</span>
+          <h2 class="demo-title" id="demoModalTitle">Generating a station…</h2>
+        </div>
+        <button type="button" class="demo-close" data-demo-close aria-label="Close live demo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </header>
+      <div class="demo-body" id="demoBody">
+        <div class="demo-loading">
+          <div class="demo-loading-spinner" aria-hidden="true"></div>
+          <p>Asking Gemini for a real OSCE station…</p>
+        </div>
+      </div>
+      <footer class="demo-footer">
+        <a href="/exam" class="btn btn-primary" id="demoStartFullBtn">Start a full exam</a>
+        <button type="button" class="btn btn-outline-dark" data-demo-close>Close</button>
+      </footer>
+    </div>
+  </div>
+  <script src="/js/dark.js" defer></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
